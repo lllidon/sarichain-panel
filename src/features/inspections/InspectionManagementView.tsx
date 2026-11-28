@@ -9,7 +9,7 @@ import {
 const number = new Intl.NumberFormat('fa-IR');
 const dates = new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tehran'});
 const statusLabels:Record<string,string> = {
-  awaiting_inspector:'در انتظار ناظر',offered:'پیشنهاد مأموریت',scheduled:'زمان‌بندی‌شده',
+  awaiting_inspector:'در انتظار اعلام آمادگی ناظر',offered:'اعلام آمادگی ثبت شده',scheduled:'زمان‌بندی‌شده',
   pending_review:'در انتظار بررسی گزارش',completed:'تکمیل‌شده',revision_required:'نیازمند اصلاح',
 };
 const specialtyLabels:Record<string,string> = {
