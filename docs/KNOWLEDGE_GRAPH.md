@@ -22,6 +22,7 @@ flowchart TD
   Inventory["features/inventory<br/>InventoryView"]
   Org["features/organization<br/>OrdersView / SettingsDrawer"]
   Transport["features/transport<br/>vehicles / orders / tariffs"]
+  Inspections["features/inspections<br/>inspector approvals, reports and reward review"]
   Pilot["features/pilot<br/>PilotPreview + demo data"]
   Styles["styles.css"]
   Backend["sarichain-back<br/>NestJS REST API"]
@@ -34,6 +35,7 @@ flowchart TD
   App --> Inventory
   App --> Org
   App --> Transport
+  App --> Inspections
   App --> Pilot
   App --> Styles
   API --> Backend
@@ -51,6 +53,7 @@ flowchart TD
 - **Directory**: published material suppliers for members; management view can include drafts.
 - **Organization**: branch/profile settings and branch-scoped orders.
 - **Operations**: inventory, transport vehicles, transport orders and zone tariffs; management-only areas.
+- **Inspections**: management review of inspector applications, submitted field reports, report decisions and inspection reward policy. Inspector-facing opportunity discovery and volunteering are handled by `sarichain-web`.
 - **Pilot**: isolated preview/data presentation.
 
 ## Producer category-change request review
