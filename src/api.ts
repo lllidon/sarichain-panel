@@ -333,7 +333,7 @@ export type InspectionPolicy = {
   baseKarsha:number; perHectareKarsha:number; perThousandKgKarsha:number;
   typeMultipliers:{orchard:number;farmland:number;greenhouse:number;nursery:number};
   historyMultiplier:number; varietyMultiplier:number;
-  maxActiveAssignments:number; nearestPoolSize:number; offerMinutes:number;
+  maxActiveAssignments:number; boardLimit:number; offerMinutes:number;
 };
 export type InspectionApplication = {
   memberId:string; specialties:string[]; baseLocation:{latitude:number;longitude:number};
