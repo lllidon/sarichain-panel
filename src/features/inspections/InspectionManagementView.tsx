@@ -19,7 +19,7 @@ const specialtyLabels:Record<string,string> = {
 const defaults:InspectionPolicy = {
   baseKarsha:3,perHectareKarsha:1.5,perThousandKgKarsha:.25,
   typeMultipliers:{orchard:1.15,farmland:1,greenhouse:1.3,nursery:1.1},historyMultiplier:1.05,varietyMultiplier:.02,
-  maxActiveAssignments:4,nearestPoolSize:5,offerMinutes:90,
+  maxActiveAssignments:4,boardLimit:10,offerMinutes:90,
 };
 
 export default function InspectionManagementView({token,onExpired}:{token:string;onExpired:()=>void}) {
@@ -87,7 +87,7 @@ export default function InspectionManagementView({token,onExpired}:{token:string
         <article><ClipboardCheck/><strong>{number.format(data?.reports.length||0)}</strong><span>گزارش در انتظار بررسی</span></article>
       </div>
       <section className="tariff-card">
-        <div className="transport-admin-section-heading"><div><h2><Coins size={18}/> سیاست تخصیص و پاداش</h2><p>انتخاب ناظر از نزدیک‌ترین افراد واجد شرایط با توزیع وزن‌دار مأموریت‌ها انجام می‌شود.</p></div></div>
+        <div className="transport-admin-section-heading"><div><h2><Coins size={18}/> سیاست برد نظارت و پاداش</h2><p>درخواست‌ها بر اساس تخصص و فاصله به ناظران واجد شرایط نمایش داده می‌شوند و هر ناظر می‌تواند برای مأموریت اعلام آمادگی کند.</p></div></div>
         <form className="inspection-policy-form" onSubmit={savePolicy}>
           <label>پاداش پایه (کارسا)<input type="number" min="0" step="0.01" value={policy.baseKarsha} onChange={e=>setPolicy({...policy,baseKarsha:Number(e.target.value)})}/></label>
           <label>پاداش هر هکتار<input type="number" min="0" step="0.01" value={policy.perHectareKarsha} onChange={e=>setPolicy({...policy,perHectareKarsha:Number(e.target.value)})}/></label>
@@ -99,8 +99,8 @@ export default function InspectionManagementView({token,onExpired}:{token:string
           <label>ضریب گلخانه<input type="number" min="0.5" max="3" step="0.01" value={policy.typeMultipliers.greenhouse} onChange={e=>setPolicy({...policy,typeMultipliers:{...policy.typeMultipliers,greenhouse:Number(e.target.value)}})}/></label>
           <label>ضریب نهالستان<input type="number" min="0.5" max="3" step="0.01" value={policy.typeMultipliers.nursery} onChange={e=>setPolicy({...policy,typeMultipliers:{...policy.typeMultipliers,nursery:Number(e.target.value)}})}/></label>
           <label>حداکثر مأموریت فعال هر ناظر<input type="number" min="1" max="50" value={policy.maxActiveAssignments} onChange={e=>setPolicy({...policy,maxActiveAssignments:Number(e.target.value)})}/></label>
-          <label>تعداد ناظران نزدیک در قرعه‌کشی<input type="number" min="1" max="10" value={policy.nearestPoolSize} onChange={e=>setPolicy({...policy,nearestPoolSize:Number(e.target.value)})}/></label>
-          <label>مهلت پاسخ ناظر (دقیقه)<input type="number" min="5" max="1440" value={policy.offerMinutes} onChange={e=>setPolicy({...policy,offerMinutes:Number(e.target.value)})}/></label>
+          <label>حداکثر فرصت‌های نمایش‌داده‌شده در برد هر ناظر<input type="number" min="1" max="50" value={policy.boardLimit} onChange={e=>setPolicy({...policy,boardLimit:Number(e.target.value)})}/></label>
+          <label>مهلت نهایی‌کردن مأموریت پس از اعلام آمادگی (دقیقه)<input type="number" min="5" max="1440" value={policy.offerMinutes} onChange={e=>setPolicy({...policy,offerMinutes:Number(e.target.value)})}/></label>
           <button className="primary-button" disabled={busy==='policy'}><Save size={15}/> ذخیره سیاست</button>
         </form>
       </section>
