@@ -63,14 +63,14 @@ export default function LocationFields({ existing, required = false }: { existin
           setCitySearch('');
         }}>
           <option value="">بدون استان</option>
-          {!!existing?.province && !initialProvince && <option value={legacy}>{existing.province} (ثبت قبلی)</option>}
+          {!required && !!existing?.province && !initialProvince && <option value={legacy}>{existing.province} (ثبت قبلی)</option>}
           {provinces?.map(province => <option key={province.code} value={province.code}>{province.name}</option>)}
         </select>
       </label>
       <label>شهر
         <select aria-label="شهر" required={required} value={cityCode} disabled={!provinceCode || waiting} onChange={event => setCityChoice(event.target.value)}>
           <option value="">{waiting && !cityError ? 'در حال بارگذاری شهرها…' : 'بدون شهر'}</option>
-          {existingCityName && !initialCity && <option value={legacy}>{existingCityName} (ثبت قبلی)</option>}
+          {!required && existingCityName && !initialCity && <option value={legacy}>{existingCityName} (ثبت قبلی)</option>}
           {filteredCities.map(city => <option key={city.code} value={city.code}>
             {city.name}{(cityNames.get(city.name) ?? 0) > 1 ? ' · ' + city.code : ''}
           </option>)}
