@@ -37,6 +37,8 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onExpir
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [inlineSaving, setInlineSaving] = useState<Record<string, boolean>>({});
   const [inlineErrors, setInlineErrors] = useState<Record<string, string>>({});
+  const inlineQueue = useRef<Record<string, Promise<void>>>({});
+  const inlinePending = useRef<Record<string, Pick<SupplierProduct, 'title' | 'categoryId' | 'subcategoryId'>>>({});
   const [catalogFile, setCatalogFile] = useState<File>();
   const [removeCatalog, setRemoveCatalog] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -52,31 +54,53 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onExpir
     setProducts(current => current.map((product, itemIndex) => itemIndex === index ? { ...product, ...patch } : product));
   }
 
-  async function persistInline(index: number, patch: Partial<Pick<SupplierProduct, 'title' | 'categoryId' | 'subcategoryId'>>) {
+  function persistInline(index: number, patch: Partial<Pick<SupplierProduct, 'title' | 'categoryId' | 'subcategoryId'>>) {
     const product = products[index];
     if (!product) return;
-    const next = { ...product, ...patch };
     updateProduct(index, patch);
     if (!supplier?._id || !product._id) return;
+
+    const id = product._id;
     const key = rowKey(product, index);
+    const latest = {
+      ...(inlinePending.current[key] ?? {
+        title: product.title, categoryId: product.categoryId, subcategoryId: product.subcategoryId,
+      }),
+      ...patch,
+    };
+    inlinePending.current[key] = latest;
     setInlineSaving(current => ({ ...current, [key]: true }));
     setInlineErrors(current => ({ ...current, [key]: '' }));
-    try {
-      const saved = await updateSupplierProduct(token, supplier._id, product._id, {
-        title: next.title.trim(), categoryId: next.categoryId, subcategoryId: next.subcategoryId,
-      });
-      updateProduct(index, {
-        title: saved.title, categoryId: saved.categoryId, subcategoryId: saved.subcategoryId,
-      });
-    } catch (failure) {
-      if (failure instanceof ApiError && failure.status === 401) onExpired();
-      else setInlineErrors(current => ({
-        ...current,
-        [key]: failure instanceof ApiError && failure.message ? failure.message : 'ذخیره سریع انجام نشد؛ دوباره تلاش کنید.',
-      }));
-    } finally {
-      setInlineSaving(current => ({ ...current, [key]: false }));
-    }
+
+    const previous = inlineQueue.current[key] ?? Promise.resolve();
+    const task = previous.catch(() => undefined).then(async () => {
+      const currentValues = inlinePending.current[key] ?? latest;
+      try {
+        const saved = await updateSupplierProduct(token, supplier._id, id, {
+          title: currentValues.title.trim(),
+          categoryId: currentValues.categoryId,
+          subcategoryId: currentValues.subcategoryId,
+        });
+        setProducts(current => current.map(item => item._id === id ? {
+          ...item, title: saved.title, categoryId: saved.categoryId, subcategoryId: saved.subcategoryId,
+        } : item));
+        setInlineErrors(current => ({ ...current, [key]: '' }));
+      } catch (failure) {
+        if (failure instanceof ApiError && failure.status === 401) onExpired();
+        else setInlineErrors(current => ({
+          ...current,
+          [key]: failure instanceof ApiError && failure.message ? failure.message : 'ذخیره سریع انجام نشد؛ دوباره تلاش کنید.',
+        }));
+      }
+    });
+    inlineQueue.current[key] = task;
+    void task.finally(() => {
+      if (inlineQueue.current[key] === task) {
+        delete inlineQueue.current[key];
+        delete inlinePending.current[key];
+        setInlineSaving(current => ({ ...current, [key]: false }));
+      }
+    });
   }
 
   function addProduct() {
@@ -91,6 +115,10 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onExpir
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
+    if (Object.values(inlineSaving).some(Boolean)) {
+      setError('لطفاً تا پایان ذخیره تغییرات سریع محصولات صبر کنید.');
+      return;
+    }
     if (!String(values.get('province') ?? '').trim() || !String(values.get('city') ?? '').trim()) {
       setError('استان و شهر را از فهرست انتخاب کنید.');
       return;
