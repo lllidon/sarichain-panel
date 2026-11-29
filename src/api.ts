@@ -1,6 +1,6 @@
 import type { City, CityPage, Province } from './features/locations/locations';
 import type { Access, OrderPage, Setting, SettingList } from './features/organization/organization';
-import type { Supplier, SupplierPage } from './features/directory/suppliers';
+import type { Supplier, SupplierCategory, SupplierPage } from './features/directory/suppliers';
 import type { Member, MemberGroup, MemberPage } from './features/members/members';
 import { type CatalogPage, type Section, type NamedRecord, pageSize } from './features/catalog/catalog';
 
@@ -114,6 +114,12 @@ export function readMembers(group: MemberGroup, token: string, search: string, p
 
 export function saveMember(group: MemberGroup, token: string, fields: object, id?: string) {
   return write<Member>(`/members/${group}${id ? '/' + id : ''}`, id ? 'PATCH' : 'POST', token, fields);
+}
+
+export function readSupplierCategories(token: string, signal: AbortSignal) {
+  return request<SupplierCategory[]>('/directory/material-suppliers/categories', {
+    signal, headers: { Authorization: `Bearer ${token}` },
+  });
 }
 
 export function listSuppliers(token: string, filters: Record<string, string>, page: number, manage: boolean, signal: AbortSignal) {
