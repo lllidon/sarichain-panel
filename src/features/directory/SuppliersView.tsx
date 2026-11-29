@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
 import { BookUser, ChevronDown, ChevronUp, FileText, Pencil, Plus, Trash2, X } from 'lucide-react';
 import {
   ApiError, listSuppliers, readSupplierCategories, saveSupplier, updateSupplierProduct,
@@ -204,56 +204,69 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onExpir
             <div><h3>کاتالوگ محصولات و تجهیزات</h3><p>هر محصول در یک ردیف؛ جزئیات ویرایش با باز کردن آکاردیون. بدون قیمت‌گذاری.</p></div>
             <button type="button" className="add-record" onClick={addProduct} disabled={!categories.length}><Plus size={16} /> افزودن محصول</button>
           </div>
-          {!products.length ? <p className="supplier-products-empty">هنوز محصولی برای این مجموعه ثبت نشده است.</p> : products.map((product, index) => {
-            const key = rowKey(product, index);
-            const selectedCategory = categories.find(category => category.id === product.categoryId) ?? categories[0];
-            const isExpanded = Boolean(expanded[key]);
-            return <section className="supplier-product-item" key={key}>
-              <div className="supplier-product-row">
-                <span className="supplier-product-number">{number.format(index + 1)}</span>
-                <input className="supplier-inline-title" aria-label="عنوان محصول" value={product.title} maxLength={160}
-                  placeholder="عنوان محصول" onChange={event => updateProduct(index, { title: event.target.value })}
-                  onBlur={() => { if (product._id && product.title.trim()) void persistInline(index, { title: product.title.trim() }); }} />
-                <select className="supplier-inline-category" aria-label="دسته اصلی" value={product.categoryId}
-                  onChange={event => {
-                    const next = categories.find(category => category.id === event.target.value);
-                    void persistInline(index, { categoryId: event.target.value, subcategoryId: next?.subcategories[0]?.id ?? '' });
-                  }}>
-                  {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
-                </select>
-                <select className="supplier-inline-subcategory" aria-label="زیر‌دسته" value={product.subcategoryId}
-                  onChange={event => { void persistInline(index, { subcategoryId: event.target.value }); }}>
-                  {(selectedCategory?.subcategories ?? []).map(sub => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
-                </select>
-                <button type="button" className="supplier-accordion-toggle" aria-expanded={isExpanded}
-                  onClick={() => setExpanded(current => ({ ...current, [key]: !current[key] }))}>
-                  {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-                  {isExpanded ? 'بستن' : 'مشاهده بیشتر'}
-                </button>
-                <button type="button" className="icon-button danger supplier-product-remove" aria-label="حذف محصول"
-                  onClick={() => setProducts(current => current.filter((_, itemIndex) => itemIndex !== index))}><Trash2 size={16} /></button>
-              </div>
-              {inlineSaving[key] && <small className="supplier-inline-status">در حال ذخیره تغییر سریع…</small>}
-              {inlineErrors[key] && <small className="supplier-inline-error" role="alert">{inlineErrors[key]}</small>}
-              {!product._id && <small className="supplier-inline-status">محصول جدید پس از ذخیره مجموعه ثبت می‌شود.</small>}
-              {isExpanded && (
-                <div className="supplier-product-accordion">
-                  <div className="supplier-product-fields">
-                    <label>برند یا نام سازنده<input value={product.brand ?? ''} maxLength={100} onChange={event => updateProduct(index, { brand: event.target.value })} /></label>
-                    <label>نشانی تصویر محصول<input value={product.imageUrl ?? ''} type="text" dir="ltr" maxLength={2048} placeholder="https://…" onChange={event => updateProduct(index, { imageUrl: event.target.value, imageFile: undefined })} /></label>
-                  </div>
-                  <label>بارگذاری تصویر محصول<input type="file" accept="image/jpeg,image/png,image/webp"
-                    onChange={event => updateProduct(index, { imageFile: event.target.files?.[0], imageUrl: event.target.files?.length ? '' : product.imageUrl })} /></label>
-                  {product.imageUrl && <img className="supplier-product-preview" src={product.imageUrl.startsWith('/web/catalog-images/') ? '/api' + product.imageUrl : product.imageUrl} alt="" />}
-                  <label>توضیحات محصول<textarea value={product.description ?? ''} maxLength={1000} rows={2} onChange={event => updateProduct(index, { description: event.target.value })} /></label>
-                  <div className="supplier-product-editor-footer">
-                    <label className="editor-checkbox"><input type="checkbox" checked={product.isActive} onChange={event => updateProduct(index, { isActive: event.target.checked })} /> نمایش محصول به اعضا</label>
-                    <label>اولویت نمایش<input type="number" min={0} max={100} value={product.priority} onChange={event => updateProduct(index, { priority: Number(event.target.value) })} /></label>
-                  </div>
-                </div>
-              )}
-            </section>;
-          })}
+          {!products.length ? <p className="supplier-products-empty">هنوز محصولی برای این مجموعه ثبت نشده است.</p> : (
+            <div className="supplier-products-table-wrap">
+              <table className="supplier-products-table">
+                <thead><tr><th scope="col">ردیف</th><th scope="col">عنوان محصول</th><th scope="col">دسته اصلی</th><th scope="col">زیر‌دسته</th><th scope="col">جزئیات</th><th scope="col">حذف</th></tr></thead>
+                <tbody>{products.map((product, index) => {
+                  const key = rowKey(product, index);
+                  const selectedCategory = categories.find(category => category.id === product.categoryId) ?? categories[0];
+                  const isExpanded = Boolean(expanded[key]);
+                  return <Fragment key={key}>
+                    <tr className="supplier-product-table-row">
+                      <td className="supplier-product-number-cell">{number.format(index + 1)}</td>
+                      <td><input className="supplier-inline-title" aria-label="عنوان محصول" value={product.title} maxLength={160}
+                        placeholder="عنوان محصول" onChange={event => updateProduct(index, { title: event.target.value })}
+                        onBlur={() => { if (product._id && product.title.trim()) void persistInline(index, { title: product.title.trim() }); }} /></td>
+                      <td><select className="supplier-inline-category" aria-label="دسته اصلی" value={product.categoryId}
+                        onChange={event => {
+                          const next = categories.find(category => category.id === event.target.value);
+                          void persistInline(index, { categoryId: event.target.value, subcategoryId: next?.subcategories[0]?.id ?? '' });
+                        }}>
+                        {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
+                      </select></td>
+                      <td><select className="supplier-inline-subcategory" aria-label="زیر‌دسته" value={product.subcategoryId}
+                        onChange={event => { void persistInline(index, { subcategoryId: event.target.value }); }}>
+                        {(selectedCategory?.subcategories ?? []).map(sub => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
+                      </select></td>
+                      <td><button type="button" className="supplier-accordion-toggle" aria-expanded={isExpanded}
+                        onClick={() => setExpanded(current => ({ ...current, [key]: !current[key] }))}>
+                        {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                        {isExpanded ? 'بستن' : 'مشاهده بیشتر'}
+                      </button></td>
+                      <td><button type="button" className="icon-button danger supplier-product-remove" aria-label="حذف محصول"
+                        onClick={() => setProducts(current => current.filter((_, itemIndex) => itemIndex !== index))}><Trash2 size={16} /></button></td>
+                    </tr>
+                    {(inlineSaving[key] || inlineErrors[key] || !product._id) && (
+                      <tr className="supplier-product-status-row"><td colSpan={6}>
+                        {inlineSaving[key] && <small className="supplier-inline-status">در حال ذخیره تغییر سریع…</small>}
+                        {inlineErrors[key] && <small className="supplier-inline-error" role="alert">{inlineErrors[key]}</small>}
+                        {!product._id && <small className="supplier-inline-status">محصول جدید پس از ذخیره مجموعه ثبت می‌شود.</small>}
+                      </td></tr>
+                    )}
+                    {isExpanded && (
+                      <tr className="supplier-product-accordion-row"><td colSpan={6}>
+                        <div className="supplier-product-accordion">
+                          <div className="supplier-product-fields">
+                            <label>برند یا نام سازنده<input value={product.brand ?? ''} maxLength={100} onChange={event => updateProduct(index, { brand: event.target.value })} /></label>
+                            <label>نشانی تصویر محصول<input value={product.imageUrl ?? ''} type="text" dir="ltr" maxLength={2048} placeholder="https://…" onChange={event => updateProduct(index, { imageUrl: event.target.value, imageFile: undefined })} /></label>
+                          </div>
+                          <label>بارگذاری تصویر محصول<input type="file" accept="image/jpeg,image/png,image/webp"
+                            onChange={event => updateProduct(index, { imageFile: event.target.files?.[0], imageUrl: event.target.files?.length ? '' : product.imageUrl })} /></label>
+                          {product.imageUrl && <img className="supplier-product-preview" src={product.imageUrl.startsWith('/web/catalog-images/') ? '/api' + product.imageUrl : product.imageUrl} alt="" />}
+                          <label>توضیحات محصول<textarea value={product.description ?? ''} maxLength={1000} rows={2} onChange={event => updateProduct(index, { description: event.target.value })} /></label>
+                          <div className="supplier-product-editor-footer">
+                            <label className="editor-checkbox"><input type="checkbox" checked={product.isActive} onChange={event => updateProduct(index, { isActive: event.target.checked })} /> نمایش محصول به اعضا</label>
+                            <label>اولویت نمایش<input type="number" min={0} max={100} value={product.priority} onChange={event => updateProduct(index, { priority: Number(event.target.value) })} /></label>
+                          </div>
+                        </div>
+                      </td></tr>
+                    )}
+                  </Fragment>;
+                })}</tbody>
+              </table>
+            </div>
+          )}
           <div className="supplier-form-section-title">تنظیمات معرفی</div>
           {metrics.map(([key, label, max]) => (
             <label key={key}>{label}<input name={key} type="number" min={0} max={max} step={1} defaultValue={supplier?.[key] ?? 0} required /></label>
