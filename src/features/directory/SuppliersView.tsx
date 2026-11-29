@@ -120,8 +120,9 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
       setError('لطفاً تا پایان ذخیره تغییرات سریع محصولات صبر کنید.');
       return;
     }
-    if (!String(values.get('province') ?? '').trim() || !String(values.get('city') ?? '').trim()) {
-      setError('استان و شهر را از فهرست انتخاب کنید.');
+    if (!String(values.get('province') ?? '').trim() || !String(values.get('city') ?? '').trim() ||
+      !String(values.get('provinceCode') ?? '').trim() || !String(values.get('cityCode') ?? '').trim()) {
+      setError('استان و شهر را از فهرست رسمی انتخاب کنید.');
       return;
     }
     if (products.some(product => !product.title.trim() || !product.categoryId || !product.subcategoryId)) {
