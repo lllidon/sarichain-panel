@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { BookUser, Pencil, Plus, X, Trash2 } from 'lucide-react';
-import { ApiError, listSuppliers, readSupplierCategories, saveSupplier, uploadCatalogImage } from '../../api';
+import { BookUser, ChevronDown, ChevronUp, FileText, Pencil, Plus, Trash2, X } from 'lucide-react';
+import {
+  ApiError, listSuppliers, readSupplierCategories, saveSupplier, updateSupplierProduct,
+  uploadCatalogImage, uploadSupplierCatalogAsset,
+} from '../../api';
 import TagManager from '../catalog/TagManager';
 import { number } from '../catalog/catalog';
+import LocationFields from '../locations/LocationFields';
 import type { Supplier, SupplierCategory, SupplierPage, SupplierProduct } from './suppliers';
 
 const fields = [
@@ -10,8 +14,6 @@ const fields = [
   ['contactName', 'نام رابط', 120],
   ['phone', 'تلفن اصلی', 20, true],
   ['alternatePhone', 'تلفن دوم', 20],
-  ['province', 'استان', 100, true],
-  ['city', 'شهر', 100, true],
   ['email', 'ایمیل', 254],
   ['website', 'وب‌سایت', 2048],
   ['hours', 'ساعت پاسخ‌گویی', 180],
@@ -23,6 +25,7 @@ const metrics = [
   ['feedbackCount', 'کل بازخورد', 1000000],
   ['positiveFeedbackCount', 'بازخورد مثبت', 1000000],
 ] as const;
+type EditableProduct = SupplierProduct & { imageFile?: File };
 
 function SupplierEditor({ supplier, categories, token, onClose, onSaved, onExpired }: {
   supplier?: Supplier; categories: SupplierCategory[]; token: string;
@@ -30,14 +33,50 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onExpir
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [tags, setTags] = useState(supplier?.tagIds ?? []);
-  const [products, setProducts] = useState<Array<SupplierProduct & { imageFile?: File }>>(() => supplier?.products?.map(item => ({ ...item })) ?? []);
+  const [products, setProducts] = useState<EditableProduct[]>(() => supplier?.products?.map(item => ({ ...item })) ?? []);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [inlineSaving, setInlineSaving] = useState<Record<string, boolean>>({});
+  const [inlineErrors, setInlineErrors] = useState<Record<string, string>>({});
+  const [catalogFile, setCatalogFile] = useState<File>();
+  const [removeCatalog, setRemoveCatalog] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => { dialog.current?.showModal(); }, []);
 
-  function updateProduct(index: number, patch: Partial<SupplierProduct & { imageFile?: File }>) {
+  function rowKey(product: EditableProduct, index: number) {
+    return product._id ?? 'new-' + index;
+  }
+
+  function updateProduct(index: number, patch: Partial<EditableProduct>) {
     setProducts(current => current.map((product, itemIndex) => itemIndex === index ? { ...product, ...patch } : product));
+  }
+
+  async function persistInline(index: number, patch: Partial<Pick<SupplierProduct, 'title' | 'categoryId' | 'subcategoryId'>>) {
+    const product = products[index];
+    if (!product) return;
+    const next = { ...product, ...patch };
+    updateProduct(index, patch);
+    if (!supplier?._id || !product._id) return;
+    const key = rowKey(product, index);
+    setInlineSaving(current => ({ ...current, [key]: true }));
+    setInlineErrors(current => ({ ...current, [key]: '' }));
+    try {
+      const saved = await updateSupplierProduct(token, supplier._id, product._id, {
+        title: next.title.trim(), categoryId: next.categoryId, subcategoryId: next.subcategoryId,
+      });
+      updateProduct(index, {
+        title: saved.title, categoryId: saved.categoryId, subcategoryId: saved.subcategoryId,
+      });
+    } catch (failure) {
+      if (failure instanceof ApiError && failure.status === 401) onExpired();
+      else setInlineErrors(current => ({
+        ...current,
+        [key]: failure instanceof ApiError && failure.message ? failure.message : 'ذخیره سریع انجام نشد؛ دوباره تلاش کنید.',
+      }));
+    } finally {
+      setInlineSaving(current => ({ ...current, [key]: false }));
+    }
   }
 
   function addProduct() {
@@ -52,30 +91,48 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onExpir
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
+    if (!String(values.get('province') ?? '').trim() || !String(values.get('city') ?? '').trim()) {
+      setError('استان و شهر را از فهرست انتخاب کنید.');
+      return;
+    }
     if (products.some(product => !product.title.trim() || !product.categoryId || !product.subcategoryId)) {
-      setError('برای هر محصول، عنوان و دسته‌بندی و زیر‌دسته را کامل کنید.');
+      setError('عنوان و دسته‌بندی و زیر‌دسته همه محصولات را کامل کنید.');
       return;
     }
     if (products.some(product => product.imageFile && product.imageFile.size > 2 * 1024 * 1024)) {
-      setError('حجم هر تصویر باید حداکثر ۲ مگابایت باشد.');
+      setError('حجم تصویر هر محصول باید حداکثر ۲ مگابایت باشد.');
+      return;
+    }
+    if (catalogFile && catalogFile.size > 15 * 1024 * 1024) {
+      setError('حجم کاتالوگ رسمی باید حداکثر ۱۵ مگابایت باشد.');
       return;
     }
     setBusy(true);
     setError('');
     try {
+      const catalogAsset = catalogFile
+        ? await uploadSupplierCatalogAsset(catalogFile, token)
+        : removeCatalog ? null : supplier?.catalogAsset;
       const body = {
         ...Object.fromEntries(fields.map(([key]) => [key, String(values.get(key) ?? '').trim()])),
+        province: String(values.get('province') ?? '').trim(),
+        city: String(values.get('city') ?? '').trim(),
+        provinceCode: String(values.get('provinceCode') ?? ''),
+        cityCode: String(values.get('cityCode') ?? ''),
+        catalogAsset,
         ...Object.fromEntries(metrics.map(([key]) => [key, Number(values.get(key))])),
         isActive: values.has('isActive'),
         tagIds: tags.map(tag => tag._id),
         products: await Promise.all(products.map(async product => {
-          const { imageFile, ...fields } = product;
-          const imageUrl = imageFile ? (await uploadCatalogImage(imageFile, token)).url : fields.imageUrl?.trim() || undefined;
+          const { imageFile, ...productFields } = product;
+          const imageUrl = imageFile
+            ? (await uploadCatalogImage(imageFile, token)).url
+            : productFields.imageUrl?.trim() || undefined;
           return {
-            ...fields,
-            title: fields.title.trim(),
-            brand: fields.brand?.trim() || undefined,
-            description: fields.description?.trim() || undefined,
+            ...productFields,
+            title: productFields.title.trim(),
+            brand: productFields.brand?.trim() || undefined,
+            description: productFields.description?.trim() || undefined,
             imageUrl,
           };
         })),
@@ -85,7 +142,7 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onExpir
       onSaved();
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 401) onExpired();
-      else setError(failure instanceof ApiError && failure.message ? failure.message : 'ذخیره انجام نشد.');
+      else setError(failure instanceof ApiError && failure.message ? failure.message : failure instanceof Error ? failure.message : 'ذخیره انجام نشد.');
     } finally { setBusy(false); }
   }
 
@@ -103,37 +160,94 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onExpir
             <label key={key}>{label}<input name={key} defaultValue={supplier?.[key]} maxLength={max}
               type={key === 'email' ? 'email' : key === 'website' ? 'url' : key === 'phone' || key === 'alternatePhone' ? 'tel' : 'text'} required={required} /></label>
           ))}
+          <LocationFields existing={supplier} required />
           <label className="editor-checkbox"><input type="checkbox" name="isActive" defaultChecked={supplier?.isActive} /> انتشار در دفترچه اعضا</label>
           <TagManager value={tags} onChange={setTags} token={token} onExpired={onExpired} />
+
+          <section className="supplier-catalog-asset">
+            <div className="supplier-form-section-title">کاتالوگ رسمی شرکت</div>
+            <p>فایل معرفی رسمی، بروشور یا کاتالوگ محصولات شرکت را بارگذاری کنید.</p>
+            <label>انتخاب فایل PDF یا تصویر
+              <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp"
+                onChange={event => {
+                  const file = event.target.files?.[0];
+                  setError('');
+                  if (file && file.size > 15 * 1024 * 1024) {
+                    setError('حجم کاتالوگ رسمی باید حداکثر ۱۵ مگابایت باشد.');
+                    event.target.value = '';
+                    setCatalogFile(undefined);
+                    return;
+                  }
+                  setCatalogFile(file);
+                  if (file) setRemoveCatalog(false);
+                }} />
+            </label>
+            {(catalogFile || (supplier?.catalogAsset && !removeCatalog)) && (
+              <div className="supplier-catalog-current">
+                <FileText size={18} />
+                <span>{catalogFile?.name ?? supplier?.catalogAsset?.fileName}</span>
+                <button type="button" className="icon-button danger" aria-label="حذف کاتالوگ" onClick={() => {
+                  setCatalogFile(undefined);
+                  setRemoveCatalog(true);
+                }}><Trash2 size={16} /></button>
+              </div>
+            )}
+            {removeCatalog && <p className="supplier-catalog-removed">کاتالوگ پس از ذخیره از معرفی شرکت حذف می‌شود.</p>}
+            <small>PDF، JPEG، PNG یا WebP؛ حداکثر ۱۵ مگابایت</small>
+          </section>
+
           <div className="supplier-products-heading">
-            <div><h3>کاتالوگ محصولات و تجهیزات</h3><p>فقط معرفی محصول؛ هیچ فیلد قیمت یا سفارش در این بخش وجود ندارد.</p></div>
+            <div><h3>کاتالوگ محصولات و تجهیزات</h3><p>هر محصول در یک ردیف؛ جزئیات ویرایش با باز کردن آکاردیون. بدون قیمت‌گذاری.</p></div>
             <button type="button" className="add-record" onClick={addProduct} disabled={!categories.length}><Plus size={16} /> افزودن محصول</button>
           </div>
           {!products.length ? <p className="supplier-products-empty">هنوز محصولی برای این مجموعه ثبت نشده است.</p> : products.map((product, index) => {
+            const key = rowKey(product, index);
             const selectedCategory = categories.find(category => category.id === product.categoryId) ?? categories[0];
-            return <section className="supplier-product-editor" key={product._id ?? ('new-' + index)}>
-              <div className="supplier-product-editor-heading"><strong>محصول {number.format(index + 1)}</strong>
-                <button type="button" className="icon-button danger" aria-label="حذف محصول" onClick={() => setProducts(current => current.filter((_, itemIndex) => itemIndex !== index))}><Trash2 size={16} /></button></div>
-              <label>عنوان محصول<input value={product.title} maxLength={160} onChange={event => updateProduct(index, { title: event.target.value })} required /></label>
-              <div className="supplier-product-fields">
-                <label>دسته اصلی<select value={product.categoryId} onChange={event => {
-                  const next = categories.find(category => category.id === event.target.value);
-                  updateProduct(index, { categoryId: event.target.value, subcategoryId: next?.subcategories[0]?.id ?? '' });
-                }}>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
-                <label>زیر‌دسته<select value={product.subcategoryId} onChange={event => updateProduct(index, { subcategoryId: event.target.value })}>
-                  {(selectedCategory?.subcategories ?? []).map(sub => <option key={sub.id} value={sub.id}>{sub.name}</option>)}</select></label>
+            const isExpanded = Boolean(expanded[key]);
+            return <section className="supplier-product-item" key={key}>
+              <div className="supplier-product-row">
+                <span className="supplier-product-number">{number.format(index + 1)}</span>
+                <input className="supplier-inline-title" aria-label="عنوان محصول" value={product.title} maxLength={160}
+                  placeholder="عنوان محصول" onChange={event => updateProduct(index, { title: event.target.value })}
+                  onBlur={() => { if (product._id && product.title.trim()) void persistInline(index, { title: product.title.trim() }); }} />
+                <select className="supplier-inline-category" aria-label="دسته اصلی" value={product.categoryId}
+                  onChange={event => {
+                    const next = categories.find(category => category.id === event.target.value);
+                    void persistInline(index, { categoryId: event.target.value, subcategoryId: next?.subcategories[0]?.id ?? '' });
+                  }}>
+                  {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
+                </select>
+                <select className="supplier-inline-subcategory" aria-label="زیر‌دسته" value={product.subcategoryId}
+                  onChange={event => { void persistInline(index, { subcategoryId: event.target.value }); }}>
+                  {(selectedCategory?.subcategories ?? []).map(sub => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
+                </select>
+                <button type="button" className="supplier-accordion-toggle" aria-expanded={isExpanded}
+                  onClick={() => setExpanded(current => ({ ...current, [key]: !current[key] }))}>
+                  {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                  {isExpanded ? 'بستن' : 'مشاهده بیشتر'}
+                </button>
+                <button type="button" className="icon-button danger supplier-product-remove" aria-label="حذف محصول"
+                  onClick={() => setProducts(current => current.filter((_, itemIndex) => itemIndex !== index))}><Trash2 size={16} /></button>
               </div>
-              <div className="supplier-product-fields">
-                <label>برند یا نام سازنده<input value={product.brand ?? ''} maxLength={100} onChange={event => updateProduct(index, { brand: event.target.value })} /></label>
-                <label>نشانی تصویر محصول<input value={product.imageUrl ?? ''} type="text" dir="ltr" maxLength={2048} placeholder="https://…" onChange={event => updateProduct(index, { imageUrl: event.target.value, imageFile: undefined })} /></label>
-              </div>
-              <label>بارگذاری تصویر محصول<input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => updateProduct(index, { imageFile: event.target.files?.[0], imageUrl: event.target.files?.length ? '' : product.imageUrl })} /></label>
-              {product.imageUrl && <img className="supplier-product-preview" src={product.imageUrl.startsWith('/web/catalog-images/') ? '/api' + product.imageUrl : product.imageUrl} alt="" />}
-              <label>توضیحات محصول<textarea value={product.description ?? ''} maxLength={1000} rows={2} onChange={event => updateProduct(index, { description: event.target.value })} /></label>
-              <div className="supplier-product-editor-footer">
-                <label className="editor-checkbox"><input type="checkbox" checked={product.isActive} onChange={event => updateProduct(index, { isActive: event.target.checked })} /> نمایش محصول به اعضا</label>
-                <label>اولویت نمایش<input type="number" min={0} max={100} value={product.priority} onChange={event => updateProduct(index, { priority: Number(event.target.value) })} /></label>
-              </div>
+              {inlineSaving[key] && <small className="supplier-inline-status">در حال ذخیره تغییر سریع…</small>}
+              {inlineErrors[key] && <small className="supplier-inline-error" role="alert">{inlineErrors[key]}</small>}
+              {!product._id && <small className="supplier-inline-status">محصول جدید پس از ذخیره مجموعه ثبت می‌شود.</small>}
+              {isExpanded && (
+                <div className="supplier-product-accordion">
+                  <div className="supplier-product-fields">
+                    <label>برند یا نام سازنده<input value={product.brand ?? ''} maxLength={100} onChange={event => updateProduct(index, { brand: event.target.value })} /></label>
+                    <label>نشانی تصویر محصول<input value={product.imageUrl ?? ''} type="text" dir="ltr" maxLength={2048} placeholder="https://…" onChange={event => updateProduct(index, { imageUrl: event.target.value, imageFile: undefined })} /></label>
+                  </div>
+                  <label>بارگذاری تصویر محصول<input type="file" accept="image/jpeg,image/png,image/webp"
+                    onChange={event => updateProduct(index, { imageFile: event.target.files?.[0], imageUrl: event.target.files?.length ? '' : product.imageUrl })} /></label>
+                  {product.imageUrl && <img className="supplier-product-preview" src={product.imageUrl.startsWith('/web/catalog-images/') ? '/api' + product.imageUrl : product.imageUrl} alt="" />}
+                  <label>توضیحات محصول<textarea value={product.description ?? ''} maxLength={1000} rows={2} onChange={event => updateProduct(index, { description: event.target.value })} /></label>
+                  <div className="supplier-product-editor-footer">
+                    <label className="editor-checkbox"><input type="checkbox" checked={product.isActive} onChange={event => updateProduct(index, { isActive: event.target.checked })} /> نمایش محصول به اعضا</label>
+                    <label>اولویت نمایش<input type="number" min={0} max={100} value={product.priority} onChange={event => updateProduct(index, { priority: Number(event.target.value) })} /></label>
+                  </div>
+                </div>
+              )}
             </section>;
           })}
           <div className="supplier-form-section-title">تنظیمات معرفی</div>
@@ -144,7 +258,7 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onExpir
         {error && <p role="alert" className="editor-error">{error}</p>}
         <div className="editor-actions">
           <button type="button" disabled={busy} onClick={() => dialog.current?.close()}>انصراف</button>
-          <button type="submit" className="save-button" disabled={busy}>ذخیره تأمین‌کننده</button>
+          <button type="submit" className="save-button" disabled={busy}>{busy ? 'در حال ذخیره…' : 'ذخیره تأمین‌کننده'}</button>
         </div>
       </form>
     </dialog>
