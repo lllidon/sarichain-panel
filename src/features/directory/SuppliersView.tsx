@@ -139,6 +139,7 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
     }
     setBusy(true);
     setError('');
+    setSuccess('');
     try {
       const catalogAsset = catalogFile
         ? await uploadSupplierCatalogAsset(catalogFile, token)
@@ -197,7 +198,7 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
           ))}
           <LocationFields existing={record} required />
           {fields.slice(4).map(([key, label, max, required]) => (
-            <label key={key}>{label}<input name={key} defaultValue={supplier?.[key]} maxLength={max}
+            <label key={key}>{label}<input name={key} defaultValue={record?.[key]} maxLength={max}
               type={key === 'email' ? 'email' : key === 'website' ? 'url' : key === 'phone' || key === 'alternatePhone' ? 'tel' : 'text'} required={required} /></label>
           ))}
           <label className="editor-checkbox"><input type="checkbox" name="isActive" defaultChecked={record?.isActive} /> انتشار در دفترچه اعضا</label>
