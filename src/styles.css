@@ -906,3 +906,86 @@ td svg { vertical-align: middle; color: var(--muted); }
   .home-slide-item { grid-template-columns:90px minmax(0,1fr); gap:9px; }
   .home-slide-item > img { height:90px; }
 }
+
+
+/* Material supplier directory catalogue editor */
+.supplier-editor {
+  width: min(900px, calc(100vw - 28px));
+  max-height: min(92vh, 980px);
+  overflow: auto;
+}
+.supplier-form-section-title {
+  grid-column: 1 / -1;
+  margin: 8px 0 2px;
+  color: var(--text-strong, var(--text));
+  font-size: .92rem;
+  font-weight: 800;
+}
+.supplier-products-heading {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+.supplier-products-heading h3 { margin: 0; font-size: .95rem; }
+.supplier-products-heading p { margin: 4px 0 0; color: var(--muted); font-size: .78rem; }
+.supplier-products-empty {
+  grid-column: 1 / -1;
+  padding: 16px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: .84rem;
+}
+.supplier-product-editor {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+.supplier-product-editor-heading,
+.supplier-product-editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.supplier-product-editor-heading strong { font-size: .86rem; }
+.supplier-product-editor .danger { color: var(--danger, #b54736); }
+.supplier-product-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.supplier-product-editor textarea,
+.supplier-product-editor select,
+.supplier-product-editor input {
+  width: 100%;
+  min-width: 0;
+}
+.supplier-product-editor-footer > label:last-child { max-width: 130px; }
+.supplier-product-summary {
+  display: block;
+  max-width: 280px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: .76rem;
+  line-height: 1.7;
+  white-space: normal;
+}
+@media (max-width: 640px) {
+  .supplier-product-fields { grid-template-columns: minmax(0, 1fr); }
+  .supplier-products-heading { align-items: stretch; }
+  .supplier-products-heading .add-record { width: 100%; justify-content: center; }
+  .supplier-product-editor-footer { align-items: flex-start; flex-direction: column; }
+}
