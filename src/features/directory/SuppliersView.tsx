@@ -32,6 +32,8 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
   onClose: () => void; onSaved: () => void; onInlineSaved: () => void; onExpired: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [record, setRecord] = useState(supplier);
+  const [success, setSuccess] = useState('');
   const [tags, setTags] = useState(supplier?.tagIds ?? []);
   const [products, setProducts] = useState<EditableProduct[]>(() => supplier?.products?.map(item => ({ ...item })) ?? []);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
