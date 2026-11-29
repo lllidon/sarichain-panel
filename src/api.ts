@@ -123,7 +123,7 @@ export function readSupplierCategories(token: string, signal: AbortSignal) {
 }
 
 export function listSuppliers(token: string, filters: Record<string, string>, page: number, manage: boolean, signal: AbortSignal) {
-  const params = new URLSearchParams({ ...filters, page: String(page), limit: String(pageSize) });
+  const params = new URLSearchParams({ ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== '')), page: String(page), limit: String(pageSize) });
   return request<SupplierPage>(`/directory/material-suppliers${manage ? '/manage' : ''}?${params}`, {
     signal, headers: { Authorization: `Bearer ${token}` },
   });
