@@ -1,6 +1,6 @@
 import type { City, CityPage, Province } from './features/locations/locations';
 import type { Access, OrderPage, Setting, SettingList } from './features/organization/organization';
-import type { Supplier, SupplierPage } from './features/directory/suppliers';
+import type { Supplier, SupplierCategory, SupplierPage, SupplierProduct } from './features/directory/suppliers';
 import type { Member, MemberGroup, MemberPage } from './features/members/members';
 import { type CatalogPage, type Section, type NamedRecord, pageSize } from './features/catalog/catalog';
 
@@ -116,8 +116,14 @@ export function saveMember(group: MemberGroup, token: string, fields: object, id
   return write<Member>(`/members/${group}${id ? '/' + id : ''}`, id ? 'PATCH' : 'POST', token, fields);
 }
 
+export function readSupplierCategories(token: string, signal: AbortSignal) {
+  return request<SupplierCategory[]>('/directory/material-suppliers/categories', {
+    signal, headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
 export function listSuppliers(token: string, filters: Record<string, string>, page: number, manage: boolean, signal: AbortSignal) {
-  const params = new URLSearchParams({ ...filters, page: String(page), limit: String(pageSize) });
+  const params = new URLSearchParams({ ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== '')), page: String(page), limit: String(pageSize) });
   return request<SupplierPage>(`/directory/material-suppliers${manage ? '/manage' : ''}?${params}`, {
     signal, headers: { Authorization: `Bearer ${token}` },
   });
@@ -125,6 +131,22 @@ export function listSuppliers(token: string, filters: Record<string, string>, pa
 
 export function saveSupplier(token: string, fields: object, id?: string) {
   return write<Supplier>(`/directory/material-suppliers${id ? '/' + id : ''}`, id ? 'PATCH' : 'POST', token, fields);
+}
+
+export function uploadSupplierCatalogAsset(file: File, token: string) {
+  const body = new FormData();
+  body.append('file', file);
+  return request<NonNullable<Supplier['catalogAsset']>>('/directory/material-suppliers/assets', {
+    method: 'POST', headers: { Authorization: `Bearer ${token}` }, body,
+  });
+}
+
+export function updateSupplierProduct(token: string, supplierId: string, productId: string, fields: {
+  title: string; categoryId: string; subcategoryId: string;
+}) {
+  return write<SupplierProduct>(
+    `/directory/material-suppliers/${supplierId}/products/${productId}`, 'PATCH', token, fields,
+  );
 }
 
 export type HomeSlide = {

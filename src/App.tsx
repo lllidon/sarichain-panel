@@ -121,7 +121,7 @@ export default function App() {
   const isDirectory = visibleSection === 'directory';
   const isHomeSlides = visibleSection === 'home-slides';
   const isInspections = visibleSection === 'inspections';
-  const current = isInspections ? { label: 'مدیریت نظارت' } : isHomeSlides ? { label: 'مدیریت اسلایدر صفحه اصلی' } : isKarsha ? { label: 'مدیریت کارسا' } : isStoreKanban ? { label: 'مدیریت سفارشات' } : isOrders ? { label: 'سفارش‌ها' } : isInventory ? { label: 'مدیریت موجودی' } : isAccountUpgrades ? { label: 'درخواست ارتقای حساب' } : isTransportOrders ? { label: 'سفارش‌های حمل' } : isTransportTariffs ? { label: 'زون‌بندی و تعرفه حمل' } : isTransport ? { label: 'وسایل نقلیه' } : isDirectory ? { label: 'مواد اولیه' } : isMembers ? (section === 'users' ? memberSections.users : { label: 'همکاران' }) : sections[section as Section];
+  const current = isInspections ? { label: 'مدیریت نظارت' } : isHomeSlides ? { label: 'مدیریت اسلایدر صفحه اصلی' } : isKarsha ? { label: 'مدیریت کارسا' } : isStoreKanban ? { label: 'مدیریت سفارشات' } : isOrders ? { label: 'سفارش‌ها' } : isInventory ? { label: 'مدیریت موجودی' } : isAccountUpgrades ? { label: 'درخواست ارتقای حساب' } : isTransportOrders ? { label: 'سفارش‌های حمل' } : isTransportTariffs ? { label: 'زون‌بندی و تعرفه حمل' } : isTransport ? { label: 'وسایل نقلیه' } : isDirectory ? { label: 'بانک تأمین‌کنندگان' } : isMembers ? (section === 'users' ? memberSections.users : { label: 'همکاران' }) : sections[section as Section];
   const canReviewUpgrades = access?.role === 'management' || access?.role === 'admin';
   const hasNavigation = signedIn && Boolean(demo || access);
   const identity = (
@@ -165,7 +165,7 @@ export default function App() {
       </nav>}
       <nav className="sidebar-menu members-menu" aria-label="معرفی">
         <h2>معرفی</h2>
-        <a href="#directory" aria-current={isDirectory ? 'page' : undefined}><BookUser size={18} /> مواد اولیه</a>
+        <a href="#directory" aria-current={isDirectory ? 'page' : undefined}><BookUser size={18} /> بانک تأمین‌کنندگان</a>
       </nav>
       </>}
     </>
