@@ -133,6 +133,22 @@ export function saveSupplier(token: string, fields: object, id?: string) {
   return write<Supplier>(`/directory/material-suppliers${id ? '/' + id : ''}`, id ? 'PATCH' : 'POST', token, fields);
 }
 
+export function uploadSupplierCatalogAsset(file: File, token: string) {
+  const body = new FormData();
+  body.append('file', file);
+  return request<NonNullable<Supplier['catalogAsset']>>('/directory/material-suppliers/assets', {
+    method: 'POST', headers: { Authorization: `Bearer ${token}` }, body,
+  });
+}
+
+export function updateSupplierProduct(token: string, supplierId: string, productId: string, fields: {
+  title: string; categoryId: string; subcategoryId: string;
+}) {
+  return write<Supplier['products'] extends Array<infer T> | undefined ? T : never>(
+    `/directory/material-suppliers/${supplierId}/products/${productId}`, 'PATCH', token, fields,
+  );
+}
+
 export type HomeSlide = {
   _id: string; eyebrow: string; title: string; description: string; imageUrl: string;
   imageAlt: string; cta: string; href: string; order: number; isActive: boolean;
