@@ -193,7 +193,7 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
         <h2 id="supplier-title">{record ? 'ویرایش تأمین‌کننده' : 'افزودن تأمین‌کننده'}</h2>
         <button type="button" className="icon-button" aria-label="بستن فرم" disabled={busy} onClick={() => dialog.current?.close()}><X size={18} /></button>
       </div>
-      <form onSubmit={save}>
+      <form onSubmit={save} onChange={() => setSuccess('')}>
         <fieldset className="editor-fields" disabled={busy}>
           <h3 className="supplier-form-section-title">اطلاعات مجموعه و راه‌های تماس</h3>
           {fields.slice(0, 4).map(([key, label, max, required]) => (
