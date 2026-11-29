@@ -36,7 +36,7 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onExpir
 
   useEffect(() => { dialog.current?.showModal(); }, []);
 
-  function updateProduct(index: number, patch: Partial<SupplierProduct>) {
+  function updateProduct(index: number, patch: Partial<SupplierProduct & { imageFile?: File }>) {
     setProducts(current => current.map((product, itemIndex) => itemIndex === index ? { ...product, ...patch } : product));
   }
 
