@@ -989,3 +989,12 @@ td svg { vertical-align: middle; color: var(--muted); }
   .supplier-products-heading .add-record { width: 100%; justify-content: center; }
   .supplier-product-editor-footer { align-items: flex-start; flex-direction: column; }
 }
+
+.supplier-product-preview {
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
