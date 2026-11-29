@@ -4,7 +4,7 @@ import { type City, type Placement, type Province, locationLabel } from './locat
 
 const legacy = 'legacy';
 
-export default function LocationFields({ existing }: { existing?: Placement }) {
+export default function LocationFields({ existing, required = false }: { existing?: Placement; required?: boolean }) {
   const [provinces, setProvinces] = useState<Province[]>();
   const [cities, setCities] = useState<{ province: string; items: City[] }>();
   const [provinceChoice, setProvinceChoice] = useState<string>();
@@ -57,7 +57,7 @@ export default function LocationFields({ existing }: { existing?: Placement }) {
     <fieldset className="editor-fields editor-wide location-fields">
       <legend>موقعیت</legend>
       <label>استان
-        <select aria-label="استان" value={provinceCode} disabled={!provinces} onChange={event => {
+        <select aria-label="استان" required={required} value={provinceCode} disabled={!provinces} onChange={event => {
           setProvinceChoice(event.target.value);
           setCityChoice('');
           setCitySearch('');
@@ -68,7 +68,7 @@ export default function LocationFields({ existing }: { existing?: Placement }) {
         </select>
       </label>
       <label>شهر
-        <select aria-label="شهر" value={cityCode} disabled={!provinceCode || waiting} onChange={event => setCityChoice(event.target.value)}>
+        <select aria-label="شهر" required={required} value={cityCode} disabled={!provinceCode || waiting} onChange={event => setCityChoice(event.target.value)}>
           <option value="">{waiting && !cityError ? 'در حال بارگذاری شهرها…' : 'بدون شهر'}</option>
           {existingCityName && !initialCity && <option value={legacy}>{existingCityName} (ثبت قبلی)</option>}
           {filteredCities.map(city => <option key={city.code} value={city.code}>
