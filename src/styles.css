@@ -1011,6 +1011,7 @@ td svg { vertical-align: middle; color: var(--muted); }
   border-radius: 10px;
 }
 .supplier-editor .location-fields legend {
+  grid-column: 1 / -1;
   padding-inline: 6px;
   color: var(--text);
   font-size: 12px;
