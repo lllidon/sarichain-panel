@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { BookUser, Pencil, Plus, X, Trash2 } from 'lucide-react';
-import { ApiError, listSuppliers, readSupplierCategories, saveSupplier } from '../../api';
+import { ApiError, listSuppliers, readSupplierCategories, saveSupplier, uploadCatalogImage } from '../../api';
 import TagManager from '../catalog/TagManager';
 import { number } from '../catalog/catalog';
 import type { Supplier, SupplierCategory, SupplierPage, SupplierProduct } from './suppliers';
@@ -30,7 +30,7 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onExpir
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [tags, setTags] = useState(supplier?.tagIds ?? []);
-  const [products, setProducts] = useState<SupplierProduct[]>(() => supplier?.products?.map(item => ({ ...item })) ?? []);
+  const [products, setProducts] = useState<Array<SupplierProduct & { imageFile?: File }>>(() => supplier?.products?.map(item => ({ ...item })) ?? []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -61,12 +61,17 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onExpir
       ...Object.fromEntries(metrics.map(([key]) => [key, Number(values.get(key))])),
       isActive: values.has('isActive'),
       tagIds: tags.map(tag => tag._id),
-      products: products.map(product => ({
-        ...product,
-        title: product.title.trim(),
-        brand: product.brand?.trim() || undefined,
-        description: product.description?.trim() || undefined,
-        imageUrl: product.imageUrl?.trim() || undefined,
+      products: await Promise.all(products.map(async product => {
+        const { imageFile, ...fields } = product;
+        if (imageFile && imageFile.size > 2 * 1024 * 1024) throw new Error('حجم هر تصویر باید حداکثر ۲ مگابایت باشد.');
+        const imageUrl = imageFile ? (await uploadCatalogImage(imageFile, token)).url : fields.imageUrl?.trim() || undefined;
+        return {
+          ...fields,
+          title: fields.title.trim(),
+          brand: fields.brand?.trim() || undefined,
+          description: fields.description?.trim() || undefined,
+          imageUrl,
+        };
       })),
     };
     setBusy(true);
@@ -117,8 +122,10 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onExpir
               </div>
               <div className="supplier-product-fields">
                 <label>برند یا نام سازنده<input value={product.brand ?? ''} maxLength={100} onChange={event => updateProduct(index, { brand: event.target.value })} /></label>
-                <label>نشانی تصویر محصول<input value={product.imageUrl ?? ''} type="url" maxLength={2048} placeholder="https://…" onChange={event => updateProduct(index, { imageUrl: event.target.value })} /></label>
+                <label>نشانی تصویر محصول<input value={product.imageUrl ?? ''} type="text" dir="ltr" maxLength={2048} placeholder="https://…" onChange={event => updateProduct(index, { imageUrl: event.target.value, imageFile: undefined })} /></label>
               </div>
+              <label>بارگذاری تصویر محصول<input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => updateProduct(index, { imageFile: event.target.files?.[0], imageUrl: event.target.files?.length ? '' : product.imageUrl })} /></label>
+              {product.imageUrl && <img className="supplier-product-preview" src={product.imageUrl.startsWith('/web/catalog-images/') ? '/api' + product.imageUrl : product.imageUrl} alt="" />}
               <label>توضیحات محصول<textarea value={product.description ?? ''} maxLength={1000} rows={2} onChange={event => updateProduct(index, { description: event.target.value })} /></label>
               <div className="supplier-product-editor-footer">
                 <label className="editor-checkbox"><input type="checkbox" checked={product.isActive} onChange={event => updateProduct(index, { isActive: event.target.checked })} /> نمایش محصول به اعضا</label>
