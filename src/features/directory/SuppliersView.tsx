@@ -416,7 +416,7 @@ export default function SuppliersView({ token, onExpired }: { token: string | nu
         </nav>}
       </section>
       {token && editor && <SupplierEditor token={token} supplier={editor.supplier} categories={categories}
-        onClose={() => setEditor(undefined)} onSaved={() => { setEditor(undefined); setRevision(value => value + 1); }} onExpired={onExpired} />}
+        onClose={() => { setEditor(undefined); setRevision(value => value + 1); }} onSaved={() => { setEditor(undefined); setRevision(value => value + 1); }} onExpired={onExpired} />}
     </main>
   );
 }
