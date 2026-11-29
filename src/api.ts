@@ -1,6 +1,6 @@
 import type { City, CityPage, Province } from './features/locations/locations';
 import type { Access, OrderPage, Setting, SettingList } from './features/organization/organization';
-import type { Supplier, SupplierCategory, SupplierPage } from './features/directory/suppliers';
+import type { Supplier, SupplierCategory, SupplierPage, SupplierProduct } from './features/directory/suppliers';
 import type { Member, MemberGroup, MemberPage } from './features/members/members';
 import { type CatalogPage, type Section, type NamedRecord, pageSize } from './features/catalog/catalog';
 
@@ -144,7 +144,7 @@ export function uploadSupplierCatalogAsset(file: File, token: string) {
 export function updateSupplierProduct(token: string, supplierId: string, productId: string, fields: {
   title: string; categoryId: string; subcategoryId: string;
 }) {
-  return write<Supplier['products'] extends Array<infer T> | undefined ? T : never>(
+  return write<SupplierProduct>(
     `/directory/material-suppliers/${supplierId}/products/${productId}`, 'PATCH', token, fields,
   );
 }
