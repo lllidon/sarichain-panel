@@ -1228,3 +1228,13 @@ td svg { vertical-align: middle; color: var(--muted); }
   border: 0;
   border-radius: 0;
 }
+
+.supplier-save-success {
+  margin-top: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-alt);
+  color: var(--green);
+  font-size: 12px;
+}
