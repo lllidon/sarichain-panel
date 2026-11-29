@@ -58,6 +58,14 @@ flowchart TD
 
 ## Material supplier directory management
 
+### Supplier editor interaction and attachments
+
+- The supplier form reuses `LocationFields` and the shared locations API. Province and city are required dropdowns; city options reload when the province changes. Canonical codes are submitted and validated by the backend.
+- Each supplier can upload one official company catalogue as PDF/JPEG/PNG/WebP (maximum 15 MiB). The upload uses the management-only supplier asset endpoint; removing the attachment is saved with the supplier profile.
+- Products are shown as compact semantic table rows. The details row expands/collapses as an accordion. Existing product titles are saved on blur; category and subcategory changes are saved immediately through the inline product endpoint. New products are persisted with the supplier form, then become inline-editable.
+- The accordion holds secondary details (brand, image, description, publication and priority). Saving the supplier closes the editor; reopening starts with compact rows.
+
+
 - The «بانک تأمین‌کنندگان» section manages a separate directory of supplier companies and stores, not marketplace customers, producers or product-catalog entries.
 - `src/features/directory/SuppliersView.tsx` edits the organization/contact profile and an embedded catalogue of supplier products. Products are managed as informational listings only: title, category/subcategory, brand, description and image; there are no price or order fields.
 - `src/features/directory/suppliers.ts` models the supplier catalogue and the backend taxonomy. `readSupplierCategories` fetches the canonical category tree from `GET /directory/material-suppliers/categories`; do not create a second panel-only taxonomy.
