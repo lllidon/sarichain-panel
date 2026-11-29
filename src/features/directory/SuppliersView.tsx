@@ -56,27 +56,30 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onExpir
       setError('برای هر محصول، عنوان و دسته‌بندی و زیر‌دسته را کامل کنید.');
       return;
     }
-    const body = {
-      ...Object.fromEntries(fields.map(([key]) => [key, String(values.get(key) ?? '').trim()])),
-      ...Object.fromEntries(metrics.map(([key]) => [key, Number(values.get(key))])),
-      isActive: values.has('isActive'),
-      tagIds: tags.map(tag => tag._id),
-      products: await Promise.all(products.map(async product => {
-        const { imageFile, ...fields } = product;
-        if (imageFile && imageFile.size > 2 * 1024 * 1024) throw new Error('حجم هر تصویر باید حداکثر ۲ مگابایت باشد.');
-        const imageUrl = imageFile ? (await uploadCatalogImage(imageFile, token)).url : fields.imageUrl?.trim() || undefined;
-        return {
-          ...fields,
-          title: fields.title.trim(),
-          brand: fields.brand?.trim() || undefined,
-          description: fields.description?.trim() || undefined,
-          imageUrl,
-        };
-      })),
-    };
+    if (products.some(product => product.imageFile && product.imageFile.size > 2 * 1024 * 1024)) {
+      setError('حجم هر تصویر باید حداکثر ۲ مگابایت باشد.');
+      return;
+    }
     setBusy(true);
     setError('');
     try {
+      const body = {
+        ...Object.fromEntries(fields.map(([key]) => [key, String(values.get(key) ?? '').trim()])),
+        ...Object.fromEntries(metrics.map(([key]) => [key, Number(values.get(key))])),
+        isActive: values.has('isActive'),
+        tagIds: tags.map(tag => tag._id),
+        products: await Promise.all(products.map(async product => {
+          const { imageFile, ...fields } = product;
+          const imageUrl = imageFile ? (await uploadCatalogImage(imageFile, token)).url : fields.imageUrl?.trim() || undefined;
+          return {
+            ...fields,
+            title: fields.title.trim(),
+            brand: fields.brand?.trim() || undefined,
+            description: fields.description?.trim() || undefined,
+            imageUrl,
+          };
+        })),
+      };
       await saveSupplier(token, body, supplier?._id);
       dialog.current?.close();
       onSaved();
