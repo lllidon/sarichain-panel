@@ -27,9 +27,9 @@ const metrics = [
 ] as const;
 type EditableProduct = SupplierProduct & { imageFile?: File };
 
-function SupplierEditor({ supplier, categories, token, onClose, onSaved, onExpired }: {
+function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlineSaved, onExpired }: {
   supplier?: Supplier; categories: SupplierCategory[]; token: string;
-  onClose: () => void; onSaved: () => void; onExpired: () => void;
+  onClose: () => void; onSaved: () => void; onInlineSaved: () => void; onExpired: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [tags, setTags] = useState(supplier?.tagIds ?? []);
@@ -85,6 +85,7 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onExpir
           ...item, title: saved.title, categoryId: saved.categoryId, subcategoryId: saved.subcategoryId,
         } : item));
         setInlineErrors(current => ({ ...current, [key]: '' }));
+        onInlineSaved();
       } catch (failure) {
         if (failure instanceof ApiError && failure.status === 401) onExpired();
         else setInlineErrors(current => ({
@@ -416,7 +417,8 @@ export default function SuppliersView({ token, onExpired }: { token: string | nu
         </nav>}
       </section>
       {token && editor && <SupplierEditor token={token} supplier={editor.supplier} categories={categories}
-        onClose={() => { setEditor(undefined); setRevision(value => value + 1); }} onSaved={() => { setEditor(undefined); setRevision(value => value + 1); }} onExpired={onExpired} />}
+        onClose={() => setEditor(undefined)} onSaved={() => { setEditor(undefined); setRevision(value => value + 1); }}
+        onInlineSaved={() => setRevision(value => value + 1)} onExpired={onExpired} />}
     </main>
   );
 }
