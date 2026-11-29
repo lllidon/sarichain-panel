@@ -56,6 +56,15 @@ flowchart TD
 - **Inspections**: management review of inspector applications, submitted field reports, report decisions and inspection reward policy. Inspector-facing opportunity discovery and volunteering are handled by `sarichain-web`.
 - **Pilot**: isolated preview/data presentation.
 
+## Material supplier directory management
+
+- The «بانک تأمین‌کنندگان» section manages a separate directory of supplier companies and stores, not marketplace customers, producers or product-catalog entries.
+- `src/features/directory/SuppliersView.tsx` edits the organization/contact profile and an embedded catalogue of supplier products. Products are managed as informational listings only: title, category/subcategory, brand, description and image; there are no price or order fields.
+- `src/features/directory/suppliers.ts` models the supplier catalogue and the backend taxonomy. `readSupplierCategories` fetches the canonical category tree from `GET /directory/material-suppliers/categories`; do not create a second panel-only taxonomy.
+- Product photos use the existing managed image upload helper `uploadCatalogImage`; saved URLs are served through the website's `/web/catalog-images/:id` route.
+- Publication is controlled separately at supplier and product level. Only management can create/update/publish; other authenticated roles may only read published directory entries.
+- The taxonomy and validation live in `sarichain-back/src/modules/directory`; the member-facing catalogue is in `sarichain-web/src/components/Directory`.
+
 ## Producer category-change request review
 
 - `src/api.ts` models `AccountUpgradeRequest.kind` with the additional `producer_categories` variant and carries current/requested category IDs and labels. The existing request-list and review calls are reused:
