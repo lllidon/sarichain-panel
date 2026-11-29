@@ -32,6 +32,7 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
   onClose: () => void; onSaved: () => void; onInlineSaved: () => void; onExpired: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const catalogFileInput = useRef<HTMLInputElement>(null);
   const [record, setRecord] = useState(supplier);
   const [success, setSuccess] = useState('');
   const [tags, setTags] = useState(supplier?.tagIds ?? []);
@@ -175,6 +176,7 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
       setProducts((saved.products ?? []).map(product => ({ ...product })));
       setExpanded({});
       setCatalogFile(undefined);
+      if (catalogFileInput.current) catalogFileInput.current.value = '';
       setRemoveCatalog(false);
       setSuccess('اطلاعات ذخیره شد؛ محصولات به حالت فشرده برگشتند.');
       onSaved();
@@ -210,7 +212,7 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
             <div className="supplier-form-section-title">کاتالوگ رسمی شرکت</div>
             <p>فایل معرفی رسمی، بروشور یا کاتالوگ محصولات شرکت را بارگذاری کنید.</p>
             <label>انتخاب فایل PDF یا تصویر
-              <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp"
+              <input ref={catalogFileInput} type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp"
                 onChange={event => {
                   const file = event.target.files?.[0];
                   setError('');
@@ -230,6 +232,7 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
                 <span>{catalogFile?.name ?? record?.catalogAsset?.fileName}</span>
                 <button type="button" className="icon-button danger" aria-label="حذف کاتالوگ" onClick={() => {
                   setCatalogFile(undefined);
+                  if (catalogFileInput.current) catalogFileInput.current.value = '';
                   setRemoveCatalog(true);
                 }}><Trash2 size={16} /></button>
               </div>
