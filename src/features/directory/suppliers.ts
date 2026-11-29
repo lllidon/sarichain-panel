@@ -5,6 +5,7 @@ export type SupplierCategory = {
   name: string;
   subcategories: Array<{ id: string; name: string }>;
 };
+export type SupplierCatalogAsset = { url: string; fileName: string; mimeType: 'application/pdf' | 'image/jpeg' | 'image/png' | 'image/webp' };
 export type SupplierProduct = {
   _id?: string;
   title: string;
@@ -17,9 +18,9 @@ export type SupplierProduct = {
   priority: number;
 };
 export type Supplier = {
-  _id: string; name: string; phone: string; city: string; province: string;
+  _id: string; name: string; phone: string; city: string; province: string; provinceCode?: string; cityCode?: string;
   contactName?: string; alternatePhone?: string; email?: string; website?: string;
-  address?: string; hours?: string; description?: string; tagIds?: NamedRecord[];
+  address?: string; hours?: string; description?: string; catalogAsset?: SupplierCatalogAsset | null; tagIds?: NamedRecord[];
   products?: SupplierProduct[];
   isActive?: boolean; priority?: number; feedbackCount?: number; positiveFeedbackCount?: number;
 };
