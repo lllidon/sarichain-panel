@@ -156,11 +156,15 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onExpir
       <form onSubmit={save}>
         <fieldset className="editor-fields" disabled={busy}>
           <h3 className="supplier-form-section-title">اطلاعات مجموعه و راه‌های تماس</h3>
-          {fields.map(([key, label, max, required]) => (
+          {fields.slice(0, 4).map(([key, label, max, required]) => (
             <label key={key}>{label}<input name={key} defaultValue={supplier?.[key]} maxLength={max}
               type={key === 'email' ? 'email' : key === 'website' ? 'url' : key === 'phone' || key === 'alternatePhone' ? 'tel' : 'text'} required={required} /></label>
           ))}
           <LocationFields existing={supplier} required />
+          {fields.slice(4).map(([key, label, max, required]) => (
+            <label key={key}>{label}<input name={key} defaultValue={supplier?.[key]} maxLength={max}
+              type={key === 'email' ? 'email' : key === 'website' ? 'url' : key === 'phone' || key === 'alternatePhone' ? 'tel' : 'text'} required={required} /></label>
+          ))}
           <label className="editor-checkbox"><input type="checkbox" name="isActive" defaultChecked={supplier?.isActive} /> انتشار در دفترچه اعضا</label>
           <TagManager value={tags} onChange={setTags} token={token} onExpired={onExpired} />
 
