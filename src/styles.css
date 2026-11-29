@@ -932,7 +932,7 @@ td svg { vertical-align: middle; color: var(--muted); }
   padding: 13px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: var(--surface-soft);
+  background: var(--surface-alt);
 }
 .supplier-products-heading h3 { margin: 0; font-size: .95rem; }
 .supplier-products-heading p { margin: 4px 0 0; color: var(--muted); font-size: .78rem; }
@@ -951,7 +951,7 @@ td svg { vertical-align: middle; color: var(--muted); }
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: var(--surface-soft);
+  background: var(--surface-alt);
 }
 .supplier-product-editor-heading,
 .supplier-product-editor-footer {
