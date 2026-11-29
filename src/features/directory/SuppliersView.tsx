@@ -40,6 +40,7 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [inlineSaving, setInlineSaving] = useState<Record<string, boolean>>({});
   const [inlineErrors, setInlineErrors] = useState<Record<string, string>>({});
+  const inlineBusy = Object.values(inlineSaving).some(Boolean);
   const inlineQueue = useRef<Record<string, Promise<void>>>({});
   const inlinePending = useRef<Record<string, Pick<SupplierProduct, 'title' | 'categoryId' | 'subcategoryId'>>>({});
   const [catalogFile, setCatalogFile] = useState<File>();
@@ -119,7 +120,7 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
-    if (Object.values(inlineSaving).some(Boolean)) {
+    if (inlineBusy) {
       setError('لطفاً تا پایان ذخیره تغییرات سریع محصولات صبر کنید.');
       return;
     }
@@ -188,10 +189,10 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
 
   return (
     <dialog ref={dialog} className="catalog-editor supplier-editor" aria-labelledby="supplier-title"
-      onClose={onClose} onCancel={event => { if (busy) event.preventDefault(); }}>
+      onClose={onClose} onCancel={event => { if (busy || inlineBusy) event.preventDefault(); }}>
       <div className="editor-heading">
         <h2 id="supplier-title">{record ? 'ویرایش تأمین‌کننده' : 'افزودن تأمین‌کننده'}</h2>
-        <button type="button" className="icon-button" aria-label="بستن فرم" disabled={busy} onClick={() => dialog.current?.close()}><X size={18} /></button>
+        <button type="button" className="icon-button" aria-label="بستن فرم" disabled={busy || inlineBusy} onClick={() => dialog.current?.close()}><X size={18} /></button>
       </div>
       <form onSubmit={save} onChange={() => setSuccess('')}>
         <fieldset className="editor-fields" disabled={busy}>
