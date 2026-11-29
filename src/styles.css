@@ -1144,3 +1144,86 @@ td svg { vertical-align: middle; color: var(--muted); }
   .supplier-product-accordion .supplier-product-fields { grid-template-columns: minmax(0, 1fr); }
   .supplier-product-editor-footer { align-items: flex-start; flex-direction: column; }
 }
+
+.supplier-products-table-wrap {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.supplier-products-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+}
+.supplier-products-table th {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+.supplier-products-table td {
+  padding: 7px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.supplier-products-table tbody tr:last-child td { border-bottom: 0; }
+.supplier-products-table .supplier-product-number-cell {
+  width: 38px;
+  text-align: center;
+  color: var(--muted);
+}
+.supplier-products-table .supplier-inline-title,
+.supplier-products-table .supplier-inline-category,
+.supplier-products-table .supplier-inline-subcategory {
+  width: 100%;
+  min-width: 0;
+  height: 35px;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-alt);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+.supplier-products-table .supplier-accordion-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 33px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.supplier-products-table .supplier-product-remove { width: 31px; height: 31px; }
+.supplier-products-table .supplier-product-status-row td {
+  padding: 2px 12px 7px;
+  border-bottom: 1px solid var(--line);
+}
+.supplier-products-table .supplier-inline-status,
+.supplier-products-table .supplier-inline-error { padding: 0; margin-inline-end: 10px; }
+.supplier-products-table .supplier-product-accordion-row > td {
+  padding: 0;
+  background: var(--surface-alt);
+}
+.supplier-products-table .supplier-product-accordion {
+  padding: 13px;
+  border: 0;
+  border-radius: 0;
+}
