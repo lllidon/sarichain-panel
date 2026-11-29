@@ -58,7 +58,7 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
     const product = products[index];
     if (!product) return;
     updateProduct(index, patch);
-    if (!supplier?._id || !product._id) return;
+    if (!record?._id || !product._id) return;
 
     const id = product._id;
     const key = rowKey(product, index);
@@ -76,7 +76,7 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
     const task = previous.catch(() => undefined).then(async () => {
       const currentValues = inlinePending.current[key] ?? latest;
       try {
-        const saved = await updateSupplierProduct(token, supplier._id, id, {
+        const saved = await updateSupplierProduct(token, record._id, id, {
           title: currentValues.title.trim(),
           categoryId: currentValues.categoryId,
           subcategoryId: currentValues.subcategoryId,
@@ -142,7 +142,7 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
     try {
       const catalogAsset = catalogFile
         ? await uploadSupplierCatalogAsset(catalogFile, token)
-        : removeCatalog ? null : supplier?.catalogAsset;
+        : removeCatalog ? null : record?.catalogAsset;
       const body = {
         ...Object.fromEntries(fields.map(([key]) => [key, String(values.get(key) ?? '').trim()])),
         province: String(values.get('province') ?? '').trim(),
@@ -167,8 +167,13 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
           };
         })),
       };
-      await saveSupplier(token, body, supplier?._id);
-      dialog.current?.close();
+      const saved = await saveSupplier(token, body, record?._id);
+      setRecord(saved);
+      setProducts((saved.products ?? []).map(product => ({ ...product })));
+      setExpanded({});
+      setCatalogFile(undefined);
+      setRemoveCatalog(false);
+      setSuccess('اطلاعات ذخیره شد؛ محصولات به حالت فشرده برگشتند.');
       onSaved();
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 401) onExpired();
@@ -180,22 +185,22 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
     <dialog ref={dialog} className="catalog-editor supplier-editor" aria-labelledby="supplier-title"
       onClose={onClose} onCancel={event => { if (busy) event.preventDefault(); }}>
       <div className="editor-heading">
-        <h2 id="supplier-title">{supplier ? 'ویرایش تأمین‌کننده' : 'افزودن تأمین‌کننده'}</h2>
+        <h2 id="supplier-title">{record ? 'ویرایش تأمین‌کننده' : 'افزودن تأمین‌کننده'}</h2>
         <button type="button" className="icon-button" aria-label="بستن فرم" disabled={busy} onClick={() => dialog.current?.close()}><X size={18} /></button>
       </div>
       <form onSubmit={save}>
         <fieldset className="editor-fields" disabled={busy}>
           <h3 className="supplier-form-section-title">اطلاعات مجموعه و راه‌های تماس</h3>
           {fields.slice(0, 4).map(([key, label, max, required]) => (
-            <label key={key}>{label}<input name={key} defaultValue={supplier?.[key]} maxLength={max}
+            <label key={key}>{label}<input name={key} defaultValue={record?.[key]} maxLength={max}
               type={key === 'email' ? 'email' : key === 'website' ? 'url' : key === 'phone' || key === 'alternatePhone' ? 'tel' : 'text'} required={required} /></label>
           ))}
-          <LocationFields existing={supplier} required />
+          <LocationFields existing={record} required />
           {fields.slice(4).map(([key, label, max, required]) => (
             <label key={key}>{label}<input name={key} defaultValue={supplier?.[key]} maxLength={max}
               type={key === 'email' ? 'email' : key === 'website' ? 'url' : key === 'phone' || key === 'alternatePhone' ? 'tel' : 'text'} required={required} /></label>
           ))}
-          <label className="editor-checkbox"><input type="checkbox" name="isActive" defaultChecked={supplier?.isActive} /> انتشار در دفترچه اعضا</label>
+          <label className="editor-checkbox"><input type="checkbox" name="isActive" defaultChecked={record?.isActive} /> انتشار در دفترچه اعضا</label>
           <TagManager value={tags} onChange={setTags} token={token} onExpired={onExpired} />
 
           <section className="supplier-catalog-asset">
@@ -216,10 +221,10 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
                   if (file) setRemoveCatalog(false);
                 }} />
             </label>
-            {(catalogFile || (supplier?.catalogAsset && !removeCatalog)) && (
+            {(catalogFile || (record?.catalogAsset && !removeCatalog)) && (
               <div className="supplier-catalog-current">
                 <FileText size={18} />
-                <span>{catalogFile?.name ?? supplier?.catalogAsset?.fileName}</span>
+                <span>{catalogFile?.name ?? record?.catalogAsset?.fileName}</span>
                 <button type="button" className="icon-button danger" aria-label="حذف کاتالوگ" onClick={() => {
                   setCatalogFile(undefined);
                   setRemoveCatalog(true);
@@ -299,9 +304,10 @@ function SupplierEditor({ supplier, categories, token, onClose, onSaved, onInlin
           )}
           <div className="supplier-form-section-title">تنظیمات معرفی</div>
           {metrics.map(([key, label, max]) => (
-            <label key={key}>{label}<input name={key} type="number" min={0} max={max} step={1} defaultValue={supplier?.[key] ?? 0} required /></label>
+            <label key={key}>{label}<input name={key} type="number" min={0} max={max} step={1} defaultValue={record?.[key] ?? 0} required /></label>
           ))}
         </fieldset>
+        {success && <p role="status" className="supplier-save-success">{success}</p>}
         {error && <p role="alert" className="editor-error">{error}</p>}
         <div className="editor-actions">
           <button type="button" disabled={busy} onClick={() => dialog.current?.close()}>انصراف</button>
@@ -418,7 +424,7 @@ export default function SuppliersView({ token, onExpired }: { token: string | nu
         </nav>}
       </section>
       {token && editor && <SupplierEditor token={token} supplier={editor.supplier} categories={categories}
-        onClose={() => setEditor(undefined)} onSaved={() => { setEditor(undefined); setRevision(value => value + 1); }}
+        onClose={() => setEditor(undefined)} onSaved={() => setRevision(value => value + 1)}
         onInlineSaved={() => setRevision(value => value + 1)} onExpired={onExpired} />}
     </main>
   );
