@@ -100,7 +100,7 @@ flowchart TD
 
 - `src/features/tracking/VisitorTrackingView.tsx` is a read-only, management-only view for `visitor_profiles`, `web_sessions`, `activity_events` and `audit_logs`, exposed through `src/api.ts` and backend `/tracking/*` endpoints.
 - `src/App.tsx` adds the `#tracking` route under the reports navigation group; the UI link and backend `AdminGuard` both restrict access to the management role.
-- Tabs show visitor IDs, sessions, authenticated member activity events and authentication/security audit records. Selecting a visitor ID filters the sessions tab. This is a log browser, not an analytics dashboard or campaign manager.
+- Tabs show visitor IDs, sessions, authenticated member activity events and authentication/security/account-CRUD audit records. Audit rows include actor and target IDs; selecting a visitor ID filters the sessions tab. This is a log browser, not an analytics dashboard or campaign manager.
 - Guest records contain only browser-session IDs and minimal session timestamps; no guest page behavior is available by design. Guest and authenticated member histories remain separate. Records are retained by backend TTL indexes for approximately six months.
 
 ## Change-impact guide
