@@ -446,6 +446,8 @@ export type WeeklyBasketOccurrence = {
   status: 'scheduled' | 'processing' | 'order_created' | 'cancelled' | 'skipped' | 'blocked' | 'failed';
   orderId?: string | null;
   lastError?: string | null;
+  manuallyPlanned?: boolean;
+  member?: { fullName?: string; phone?: string; organization?: string } | null;
 };
 export type WeeklyBasketSummary = {
   subscriptions: { active: number; paused: number; cancelled: number };
@@ -470,7 +472,7 @@ export function readWeeklyBasketSummary(token: string, signal: AbortSignal) {
   });
 }
 export function readWeeklyBasketSubscriptions(token: string, status: string, page: number, signal: AbortSignal) {
-  const query = new URLSearchParams({ status, page: String(page), limit: '25' });
+  const query = new URLSearchParams({ status, page: String(page), limit: '100' });
   return request<WeeklyBasketSubscriptionPage>(`/organization/weekly-baskets/subscriptions?${query}`, {
     signal, headers: { Authorization: `Bearer ${token}` },
   });
@@ -479,6 +481,29 @@ export function readWeeklyBasketOccurrences(token: string, date: string, status:
   const query = new URLSearchParams({ date, status, page: String(page), limit: '50' });
   return request<WeeklyBasketOccurrencePage>(`/organization/weekly-baskets/occurrences?${query}`, {
     signal, headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export async function readWeeklyBasketOccurrencesRange(token: string, from: string, to: string, signal: AbortSignal) {
+  const items: WeeklyBasketOccurrence[] = [];
+  let total = 0;
+  for (let page = 1; page <= 20; page++) {
+    const query = new URLSearchParams({ from, to, page: String(page), limit: '100' });
+    const result = await request<WeeklyBasketOccurrencePage>(`/organization/weekly-baskets/occurrences?${query}`, {
+      signal, headers: { Authorization: `Bearer ${token}` },
+    });
+    items.push(...result.items);
+    total = result.total;
+    if (items.length >= total || !result.items.length) break;
+  }
+  return { items, total };
+}
+
+export function rescheduleWeeklyBasketOccurrence(token: string, id: string, deliveryDate: string, deliveryTime: string) {
+  return request<WeeklyBasketOccurrence>(`/organization/weekly-baskets/occurrences/${encodeURIComponent(id)}/schedule`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ deliveryDate, deliveryTime }),
   });
 }
 export function readWeeklyBasketAggregation(token: string, date: string, signal: AbortSignal) {
