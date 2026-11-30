@@ -167,7 +167,7 @@ export default function App() {
       </nav>}
       {token && access?.role === 'management' && <nav className="sidebar-menu members-menu" aria-label="گزارش‌ها">
         <h2>گزارش‌ها</h2>
-        <a href="#tracking" aria-current={isTracking ? 'page' : undefined}><Activity size={18} /> ثبت رفتار بازدیدکنندگان</a>
+        <a href="#tracking" aria-current={isTracking ? 'page' : undefined}><Activity size={18} /> سوابق بازدید و فعالیت</a>
       </nav>}
       <nav className="sidebar-menu members-menu" aria-label="معرفی">
         <h2>معرفی</h2>
