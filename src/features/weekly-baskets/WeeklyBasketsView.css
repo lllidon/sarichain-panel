@@ -1,0 +1,34 @@
+.weekly-baskets-view { display: grid; gap: 20px; }
+.weekly-baskets-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.weekly-baskets-header span { color: var(--muted, #758078); font-size: .82rem; }
+.weekly-baskets-header h1 { margin: 5px 0; font-size: 1.55rem; }
+.weekly-baskets-header p { margin: 0; color: var(--muted, #758078); }
+.weekly-baskets-header button { display: inline-flex; align-items: center; gap: 8px; }
+.weekly-baskets-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.weekly-baskets-stats article { display: grid; grid-template-columns: 28px 1fr; gap: 6px 10px; align-items: center; padding: 17px; border: 1px solid var(--border, #e1e6e2); border-radius: 14px; background: var(--surface, white); }
+.weekly-baskets-stats article svg { grid-row: span 2; color: var(--accent, #3c8153); }
+.weekly-baskets-stats article span { color: var(--muted, #758078); font-size: .84rem; }
+.weekly-baskets-stats article strong { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.weekly-baskets-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+.weekly-baskets-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.weekly-baskets-tabs button { border: 1px solid var(--border, #e1e6e2); border-radius: 9px; padding: 9px 13px; background: var(--surface, white); color: inherit; cursor: pointer; }
+.weekly-baskets-tabs button[aria-selected=true] { border-color: var(--accent, #3c8153); background: var(--accent-soft, #edf5ef); color: var(--accent, #28623c); }
+.weekly-baskets-filters { display: flex; gap: 10px; }
+.weekly-baskets-filters label { display: grid; gap: 5px; color: var(--muted, #758078); font-size: .8rem; }
+.weekly-baskets-filters select, .weekly-baskets-filters input { min-height: 38px; min-width: 150px; border: 1px solid var(--border, #e1e6e2); border-radius: 8px; padding: 6px 9px; background: var(--surface, white); color: inherit; }
+.weekly-baskets-table-wrap { overflow: auto; border: 1px solid var(--border, #e1e6e2); border-radius: 14px; background: var(--surface, white); }
+.weekly-baskets-table { width: 100%; border-collapse: collapse; min-width: 780px; text-align: right; }
+.weekly-baskets-table th, .weekly-baskets-table td { padding: 12px 14px; border-bottom: 1px solid var(--border, #e1e6e2); vertical-align: middle; }
+.weekly-baskets-table th { color: var(--muted, #758078); font-size: .8rem; font-weight: 600; background: var(--surface-muted, #f8faf8); }
+.weekly-baskets-table td { font-size: .88rem; }
+.weekly-baskets-table td small { display: block; margin-top: 4px; color: var(--muted, #758078); direction: ltr; text-align: right; }
+.weekly-baskets-status { display: inline-flex; padding: 4px 9px; border-radius: 999px; background: var(--surface-muted, #f2f4f2); color: var(--muted, #5f6b62); font-size: .78rem; white-space: nowrap; }
+.weekly-baskets-status.active, .weekly-baskets-status.order_created { background: #e7f5eb; color: #26713d; }
+.weekly-baskets-status.paused, .weekly-baskets-status.blocked { background: #fff3dc; color: #8a5d12; }
+.weekly-baskets-status.failed, .weekly-baskets-status.cancelled { background: #fff0ef; color: #a13d37; }
+.weekly-baskets-aggregation-heading { display: flex; align-items: center; gap: 10px; padding: 15px; border-bottom: 1px solid var(--border, #e1e6e2); }
+.weekly-baskets-aggregation-heading span { margin-right: auto; color: var(--muted, #758078); font-size: .82rem; }
+.weekly-baskets-note { margin: 0; padding: 12px 15px; color: var(--muted, #758078); font-size: .82rem; }
+.weekly-baskets-error { display: flex; align-items: center; gap: 9px; padding: 12px 14px; border-radius: 10px; background: #fff0ef; color: #a13d37; }
+@media (max-width: 850px) { .weekly-baskets-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .weekly-baskets-header { flex-direction: column; } .weekly-baskets-toolbar { align-items: stretch; } .weekly-baskets-filters { flex-wrap: wrap; } .weekly-baskets-filters label, .weekly-baskets-filters select, .weekly-baskets-filters input { width: 100%; } }

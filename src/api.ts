@@ -421,3 +421,69 @@ export function readTrackingRecords(
     signal, headers: { Authorization: `Bearer ${token}` },
   });
 }
+
+
+export type WeeklyBasketSubscription = {
+  _id: string;
+  memberId: string;
+  member?: { fullName?: string; phone?: string; organization?: string } | null;
+  status: 'active' | 'paused' | 'cancelled';
+  schedule: { frequency: 'daily' | 'weekly' | 'twice_weekly'; weekdays: number[]; deliveryTime: string; timezone: string };
+  delivery: { addressId: string; method: string; slot: string };
+  discount: { firstOrderCompleted: boolean; rate: number };
+  nextDeliveryAt?: string | null;
+  startedAt: string;
+  updatedAt: string;
+};
+export type WeeklyBasketOccurrence = {
+  _id: string;
+  subscriptionId: string;
+  memberId: string;
+  sequence: number;
+  deliveryDate: string;
+  deliveryAt: string;
+  cancellationDeadline: string;
+  status: 'scheduled' | 'processing' | 'order_created' | 'cancelled' | 'skipped' | 'blocked' | 'failed';
+  orderId?: string | null;
+  lastError?: string | null;
+};
+export type WeeklyBasketSummary = {
+  subscriptions: { active: number; paused: number; cancelled: number };
+  upcomingOccurrences: number;
+  occurrences: Record<string, number>;
+};
+export type WeeklyBasketSubscriptionPage = {
+  items: WeeklyBasketSubscription[]; total: number; page: number; limit: number;
+  counts: { active: number; paused: number; cancelled: number };
+};
+export type WeeklyBasketOccurrencePage = {
+  items: WeeklyBasketOccurrence[]; total: number; page: number; limit: number;
+};
+export type WeeklyBasketAggregation = {
+  date: string; occurrenceCount: number; orderCount: number;
+  items: Array<{ productId: string; name: string; unitId?: string | null; unitName?: string | null; quantity: number; orderCount: number }>;
+};
+
+export function readWeeklyBasketSummary(token: string, signal: AbortSignal) {
+  return request<WeeklyBasketSummary>('/organization/weekly-baskets/summary', {
+    signal, headers: { Authorization: `Bearer ${token}` },
+  });
+}
+export function readWeeklyBasketSubscriptions(token: string, status: string, page: number, signal: AbortSignal) {
+  const query = new URLSearchParams({ status, page: String(page), limit: '25' });
+  return request<WeeklyBasketSubscriptionPage>(`/organization/weekly-baskets/subscriptions?${query}`, {
+    signal, headers: { Authorization: `Bearer ${token}` },
+  });
+}
+export function readWeeklyBasketOccurrences(token: string, date: string, status: string, page: number, signal: AbortSignal) {
+  const query = new URLSearchParams({ date, status, page: String(page), limit: '50' });
+  return request<WeeklyBasketOccurrencePage>(`/organization/weekly-baskets/occurrences?${query}`, {
+    signal, headers: { Authorization: `Bearer ${token}` },
+  });
+}
+export function readWeeklyBasketAggregation(token: string, date: string, signal: AbortSignal) {
+  const query = new URLSearchParams({ date });
+  return request<WeeklyBasketAggregation>(`/organization/weekly-baskets/aggregation?${query}`, {
+    signal, headers: { Authorization: `Bearer ${token}` },
+  });
+}
