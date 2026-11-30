@@ -56,7 +56,7 @@ export default function VisitorTrackingView({ token, onExpired }: { token: strin
   }
 
   const headings = tab === 'visitors'
-    ? ['شناسه بازدیدکننده', 'نوع', 'شناسه عضو', 'اولین مشاهده', 'آخرین مشاهده', 'نشست‌ها']
+    ? ['شناسه بازدیدکننده', 'نوع', 'شناسه عضو', 'اولین مشاهده', 'آخرین مشاهده']
     : tab === 'sessions'
       ? ['شناسه نشست', 'شناسه بازدیدکننده', 'نوع', 'شناسه عضو', 'شروع', 'پایان', 'زمان فعال', 'صفحات', 'دستگاه و مرورگر']
       : tab === 'events'
@@ -68,7 +68,7 @@ export default function VisitorTrackingView({ token, onExpired }: { token: strin
     if (tab === 'visitors') return [
       <button type="button" className="tracking-id-link" onClick={() => openVisitor(id(record, 'visitorId'))}>{id(record, 'visitorId')}</button>,
       record.actorType === 'guest' ? 'مهمان' : 'عضو',
-      id(record, 'memberId'), date(record.firstSeenAt), date(record.lastSeenAt), text(record.sessionCount),
+      id(record, 'memberId'), date(record.firstSeenAt), date(record.lastSeenAt),
     ];
     if (tab === 'sessions') return [
       id(record, '_id'), id(record, 'visitorId'), record.actorType === 'guest' ? 'مهمان' : 'عضو',
