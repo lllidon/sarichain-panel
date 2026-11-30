@@ -61,7 +61,7 @@ export default function VisitorTrackingView({ token, onExpired }: { token: strin
       ? ['شناسه نشست', 'شناسه بازدیدکننده', 'نوع', 'شناسه عضو', 'شروع', 'پایان', 'زمان فعال', 'صفحات', 'دستگاه و مرورگر']
       : tab === 'events'
         ? ['زمان رویداد', 'رویداد', 'شناسه عضو', 'مسیر صفحه', 'جزئیات']
-        : ['زمان', 'رویداد امنیتی', 'نوع عامل', 'شناسه عامل'];
+        : ['زمان', 'رویداد', 'نوع عامل', 'شناسه عامل', 'شناسه هدف'];
 
   function cells(record: TrackingRecord) {
     const device = record.device && typeof record.device === 'object' ? record.device as Record<string, unknown> : null;
@@ -80,7 +80,7 @@ export default function VisitorTrackingView({ token, onExpired }: { token: strin
       const props = record.properties && typeof record.properties === 'object' ? JSON.stringify(record.properties) : '';
       return [date(record.occurredAt), id(record, 'eventName'), id(record, 'memberId'), id(record, 'pagePath'), props || '—'];
     }
-    return [date(record.createdAt), id(record, 'eventName'), id(record, 'actorType'), id(record, 'actorId')];
+    return [date(record.createdAt), id(record, 'eventName'), id(record, 'actorType'), id(record, 'actorId'), id(record, 'targetId')];
   }
 
   return (
