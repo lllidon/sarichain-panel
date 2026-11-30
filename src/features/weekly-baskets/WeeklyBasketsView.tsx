@@ -9,7 +9,7 @@ import {
 import './WeeklyBasketsView.css';
 
 const fa = new Intl.NumberFormat('fa-IR');
-const dateTime = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' });
+const dateTime = new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', dateStyle: 'medium', timeStyle: 'short' });
 const statusLabels: Record<string, string> = {
   active: 'فعال', paused: 'متوقف', cancelled: 'لغوشده',
   scheduled: 'برنامه‌ریزی‌شده', processing: 'در حال پردازش', order_created: 'سفارش ثبت‌شده',
