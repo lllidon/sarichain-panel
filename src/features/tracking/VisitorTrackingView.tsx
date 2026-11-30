@@ -115,7 +115,7 @@ export default function VisitorTrackingView({ token, onExpired }: { token: strin
     <main className="workspace tracking-workspace">
       <div className="page-heading">
         <div className="page-icon"><Activity size={25} /></div>
-        <div><h1>ثبت و نگهداری سوابق بازدید</h1><p>Visitor ID، نشست‌ها، فعالیت اعضا و لاگ ورود؛ بدون کمپین یا پردازش بازاریابی</p></div>
+        <div><h1>ثبت و نگهداری سوابق بازدید</h1><p>Visitor ID، نشست‌ها، فعالیت مهمان و عضو، و لاگ ورود؛ بدون کمپین یا پردازش بازاریابی</p></div>
       </div>
       <section className="tracking-card">
         <div className="tracking-tabs" role="tablist" aria-label="نوع سوابق">
