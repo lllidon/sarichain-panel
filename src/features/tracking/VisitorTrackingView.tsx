@@ -6,7 +6,7 @@ import './VisitorTrackingView.css';
 const tabs: Array<{ id: TrackingTab; label: string; icon: typeof Users }> = [
   { id: 'visitors', label: 'بازدیدکنندگان', icon: Fingerprint },
   { id: 'sessions', label: 'نشست‌ها', icon: Clock3 },
-  { id: 'events', label: 'فعالیت اعضا', icon: Activity },
+  { id: 'events', label: 'فعالیت‌ها', icon: Activity },
   { id: 'audit', label: 'حساب‌ها و امنیت', icon: ShieldCheck },
 ];
 
@@ -77,8 +77,35 @@ export default function VisitorTrackingView({ token, onExpired }: { token: strin
       device ? [device.device, device.browser, device.os].filter(Boolean).join(' · ') || '—' : '—',
     ];
     if (tab === 'events') {
-      const props = record.properties && typeof record.properties === 'object' ? JSON.stringify(record.properties) : '';
-      return [date(record.occurredAt), id(record, 'eventName'), id(record, 'memberId'), id(record, 'pagePath'), props || '—'];
+      const properties = record.properties && typeof record.properties === 'object'
+        ? record.properties as Record<string, unknown> : {};
+      const eventLabels: Record<string, string> = {
+        page_view: 'مشاهده صفحه',
+        page_engagement: 'مدت حضور در صفحه',
+        view_item: 'مشاهده کالا',
+        view_category: 'مشاهده دسته‌بندی',
+        view_cart: 'مشاهده سبد خرید',
+        cart_add: 'افزودن کالا به سبد',
+        cart_reduce: 'کاهش تعداد سبد',
+        cart_remove: 'حذف کالا از سبد',
+        cart_quantity_change: 'تغییر تعداد کالا',
+        cart_clear: 'خالی کردن سبد',
+      };
+      const details: string[] = [];
+      if (typeof record.durationMs === 'number' && record.durationMs > 0) {
+        details.push('زمان حضور: ' + duration(record.durationMs));
+      }
+      if (typeof properties.productName === 'string') details.push('کالا: ' + properties.productName);
+      else if (typeof properties.productId === 'string') details.push('شناسه کالا: ' + properties.productId);
+      if (typeof properties.productCode === 'string') details.push('کد: ' + properties.productCode);
+      if (typeof properties.unitId === 'string') details.push('واحد: ' + properties.unitId);
+      if (typeof properties.quantity === 'number') details.push('تعداد: ' + properties.quantity.toLocaleString('fa-IR'));
+      const otherProperties = Object.fromEntries(Object.entries(properties).filter(([key]) =>
+        !['productName', 'productId', 'productCode', 'unitId', 'quantity'].includes(key)));
+      if (Object.keys(otherProperties).length) details.push(JSON.stringify(otherProperties));
+      const eventName = id(record, 'eventName');
+      return [date(record.occurredAt), eventLabels[eventName] ?? eventName,
+        id(record, 'memberId'), id(record, 'pagePath'), details.join(' · ') || '—'];
     }
     const metadata = record.metadata && typeof record.metadata === 'object' ? JSON.stringify(record.metadata) : '—';
     return [date(record.createdAt), id(record, 'eventName'), id(record, 'actorType'), id(record, 'actorId'), id(record, 'targetId'), metadata];
@@ -110,7 +137,7 @@ export default function VisitorTrackingView({ token, onExpired }: { token: strin
         </form>
         <div className="tracking-privacy-note">
           <Monitor size={15} />
-          شناسه مهمان فقط در نشست مرورگر نگهداری می‌شود؛ برای مهمان‌ها مسیر صفحات و رفتار خرید ثبت نمی‌شود. سوابق عضو به حساب مهمان قبلی متصل نمی‌شوند.
+          برای مهمان‌ها نیز مسیر صفحات، زمان حضور و تغییرات سبد ثبت می‌شود؛ پس از ورود، سوابق قبلی به حساب همان عضو متصل می‌شود. بدون کمپین یا پردازش بازاریابی.
         </div>
         {error ? <div className="table-state" role="alert">{error}<button type="button" onClick={() => refresh(value => value + 1)}>تلاش دوباره</button></div>
           : !data ? <div className="table-state" role="status">در حال دریافت سوابق…</div>
