@@ -27,7 +27,8 @@ function dateLabel(value?: string | null) {
   return Number.isNaN(date.getTime()) ? '—' : dateTime.format(date);
 }
 function daysLabel(days: number[]) {
-  return days?.length ? days.map(day => weekdayLabels[day] || day).join('، ') : 'هر روز';
+  const weekOrder = [6, 7, 1, 2, 3, 4, 5];
+  return days?.length ? [...days].sort((a, b) => weekOrder.indexOf(a) - weekOrder.indexOf(b)).map(day => weekdayLabels[day] || day).join('، ') : 'هر روز';
 }
 
 export default function WeeklyBasketsView({ token, onExpired }: { token: string; onExpired: () => void }) {
@@ -66,6 +67,8 @@ export default function WeeklyBasketsView({ token, onExpired }: { token: string;
     }
   }, [token, status, date, onExpired]);
 
+  useEffect(() => setStatus(''), [tab]);
+
   useEffect(() => {
     const controller = new AbortController();
     void load(controller.signal);
@@ -100,7 +103,10 @@ export default function WeeklyBasketsView({ token, onExpired }: { token: string;
           <label>وضعیت
             <select value={status} onChange={event => setStatus(event.target.value)}>
               <option value="">همه وضعیت‌ها</option>
-              {Object.entries(statusLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+              {Object.entries(tab === 'subscriptions'
+                ? { active: 'فعال', paused: 'متوقف', cancelled: 'لغوشده' }
+                : { scheduled: 'برنامه‌ریزی‌شده', processing: 'در حال پردازش', order_created: 'سفارش ثبت‌شده', cancelled: 'لغوشده', skipped: 'ردشده', blocked: 'نیازمند بررسی', failed: 'ناموفق' }
+              ).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
           </label>
           {tab !== 'subscriptions' && <label>تاریخ تحویل
