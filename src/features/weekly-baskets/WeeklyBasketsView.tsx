@@ -6,6 +6,7 @@ import {
   type WeeklyBasketAggregation, type WeeklyBasketOccurrence,
   type WeeklyBasketSubscription, type WeeklyBasketSummary,
 } from '../../api';
+import './WeeklyBasketsView.css';
 
 const fa = new Intl.NumberFormat('fa-IR');
 const dateTime = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' });
