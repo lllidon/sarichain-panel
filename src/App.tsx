@@ -10,12 +10,13 @@ import InspectionManagementView from './features/inspections/InspectionManagemen
 import SettingsDrawer from './features/organization/SettingsDrawer';
 import { roleLabels, type Access } from './features/organization/organization';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BookUser, Calculator, ClipboardList, FileCheck2, LogOut, Menu, Moon, PackageSearch, Settings, Sun, Truck, Users, X, Coins, ImagePlus, ClipboardCheck } from 'lucide-react';
+import { BookUser, Calculator, ClipboardList, FileCheck2, LogOut, Menu, Moon, PackageSearch, Settings, Sun, Truck, Users, X, Coins, ImagePlus, ClipboardCheck, Activity } from 'lucide-react';
 import Login from './features/auth/Login';
 import CatalogView from './features/catalog/CatalogView';
 import InventoryView from './features/inventory/InventoryView';
 import SuppliersView from './features/directory/SuppliersView';
 import HomeSlidesView from './features/home-slides/HomeSlidesView';
+import VisitorTrackingView from './features/tracking/VisitorTrackingView';
 import MembersView from './features/members/MembersView';
 import { type MemberGroup, memberSections } from './features/members/members';
 import { type Section, sections } from './features/catalog/catalog';
@@ -23,9 +24,9 @@ import { type Section, sections } from './features/catalog/catalog';
 const tokenKey = 'sarichain-panel-token';
 const demoKey = 'sarichain-panel-demo';
 
-function getSection(): Section | MemberGroup | 'directory' | 'orders' | 'transport' | 'transport-orders' | 'transport-tariffs' | 'account-upgrades' | 'inventory' | 'store-kanban' | 'karsha' | 'home-slides' | 'inspections' {
+function getSection(): Section | MemberGroup | 'directory' | 'orders' | 'transport' | 'transport-orders' | 'transport-tariffs' | 'account-upgrades' | 'inventory' | 'store-kanban' | 'karsha' | 'home-slides' | 'inspections' | 'tracking' {
   const section = location.hash.slice(1);
-  if (section === 'directory' || section === 'orders' || section === 'transport' || section === 'transport-orders' || section === 'transport-tariffs' || section === 'account-upgrades' || section === 'inventory' || section === 'store-kanban' || section === 'karsha' || section === 'home-slides' || section === 'inspections') return section;
+  if (section === 'directory' || section === 'orders' || section === 'transport' || section === 'transport-orders' || section === 'transport-tariffs' || section === 'account-upgrades' || section === 'inventory' || section === 'store-kanban' || section === 'karsha' || section === 'home-slides' || section === 'inspections' || section === 'tracking') return section;
   if (Object.hasOwn(memberSections, section)) return section as MemberGroup;
   return Object.hasOwn(sections, section) ? section as Section : 'orders';
 }
@@ -121,7 +122,8 @@ export default function App() {
   const isDirectory = visibleSection === 'directory';
   const isHomeSlides = visibleSection === 'home-slides';
   const isInspections = visibleSection === 'inspections';
-  const current = isInspections ? { label: 'مدیریت نظارت' } : isHomeSlides ? { label: 'مدیریت اسلایدر صفحه اصلی' } : isKarsha ? { label: 'مدیریت کارسا' } : isStoreKanban ? { label: 'مدیریت سفارشات' } : isOrders ? { label: 'سفارش‌ها' } : isInventory ? { label: 'مدیریت موجودی' } : isAccountUpgrades ? { label: 'درخواست ارتقای حساب' } : isTransportOrders ? { label: 'سفارش‌های حمل' } : isTransportTariffs ? { label: 'زون‌بندی و تعرفه حمل' } : isTransport ? { label: 'وسایل نقلیه' } : isDirectory ? { label: 'بانک تأمین‌کنندگان' } : isMembers ? (section === 'users' ? memberSections.users : { label: 'همکاران' }) : sections[section as Section];
+  const isTracking = visibleSection === 'tracking';
+  const current = isTracking ? { label: 'ثبت و نگهداری سوابق بازدید' } : isInspections ? { label: 'مدیریت نظارت' } : isHomeSlides ? { label: 'مدیریت اسلایدر صفحه اصلی' } : isKarsha ? { label: 'مدیریت کارسا' } : isStoreKanban ? { label: 'مدیریت سفارشات' } : isOrders ? { label: 'سفارش‌ها' } : isInventory ? { label: 'مدیریت موجودی' } : isAccountUpgrades ? { label: 'درخواست ارتقای حساب' } : isTransportOrders ? { label: 'سفارش‌های حمل' } : isTransportTariffs ? { label: 'زون‌بندی و تعرفه حمل' } : isTransport ? { label: 'وسایل نقلیه' } : isDirectory ? { label: 'بانک تأمین‌کنندگان' } : isMembers ? (section === 'users' ? memberSections.users : { label: 'همکاران' }) : sections[section as Section];
   const canReviewUpgrades = access?.role === 'management' || access?.role === 'admin';
   const hasNavigation = signedIn && Boolean(demo || access);
   const identity = (
@@ -162,6 +164,10 @@ export default function App() {
       {token && canReviewUpgrades && <nav className="sidebar-menu members-menu" aria-label="نظارت">
         <h2>نظارت</h2>
         <a href="#inspections" aria-current={isInspections ? 'page' : undefined}><ClipboardCheck size={18} /> مدیریت نظارت</a>
+      </nav>}
+      {token && access?.role === 'management' && <nav className="sidebar-menu members-menu" aria-label="گزارش‌ها">
+        <h2>گزارش‌ها</h2>
+        <a href="#tracking" aria-current={isTracking ? 'page' : undefined}><Activity size={18} /> ثبت رفتار بازدیدکنندگان</a>
       </nav>}
       <nav className="sidebar-menu members-menu" aria-label="معرفی">
         <h2>معرفی</h2>
@@ -236,6 +242,9 @@ export default function App() {
               : isInspections && token && canReviewUpgrades
                 ? <InspectionManagementView token={token} onExpired={expire} />
               : isInspections ? <main className="workspace"><p role="alert">این بخش فقط برای مدیریت در دسترس است.</p></main>
+              : isTracking && token && access?.role === 'management'
+                ? <VisitorTrackingView token={token} onExpired={expire} />
+              : isTracking ? <main className="workspace"><p role="alert">این بخش فقط برای مدیریت در دسترس است.</p></main>
               : isAccountUpgrades && token && canReviewUpgrades
                 ? <AccountUpgradeRequestsView token={token} onExpired={expire} />
               : isAccountUpgrades ? <main className="workspace"><p role="alert">این بخش فقط برای مدیریت در دسترس است.</p></main>
