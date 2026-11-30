@@ -7,7 +7,7 @@ const tabs: Array<{ id: TrackingTab; label: string; icon: typeof Users }> = [
   { id: 'visitors', label: 'بازدیدکنندگان', icon: Fingerprint },
   { id: 'sessions', label: 'نشست‌ها', icon: Clock3 },
   { id: 'events', label: 'فعالیت اعضا', icon: Activity },
-  { id: 'audit', label: 'ورود و امنیت', icon: ShieldCheck },
+  { id: 'audit', label: 'حساب‌ها و امنیت', icon: ShieldCheck },
 ];
 
 const date = (value: unknown) => {
