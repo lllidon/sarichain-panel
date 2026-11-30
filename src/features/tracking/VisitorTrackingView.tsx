@@ -64,6 +64,7 @@ export default function VisitorTrackingView({ token, onExpired }: { token: strin
         : ['زمان', 'رویداد امنیتی', 'نوع عامل', 'شناسه عامل'];
 
   function cells(record: TrackingRecord) {
+    const device = record.device && typeof record.device === 'object' ? record.device as Record<string, unknown> : null;
     if (tab === 'visitors') return [
       <button type="button" className="tracking-id-link" onClick={() => openVisitor(id(record, 'visitorId'))}>{id(record, 'visitorId')}</button>,
       record.actorType === 'guest' ? 'مهمان' : 'عضو',
@@ -73,9 +74,7 @@ export default function VisitorTrackingView({ token, onExpired }: { token: strin
       id(record, '_id'), id(record, 'visitorId'), record.actorType === 'guest' ? 'مهمان' : 'عضو',
       id(record, 'memberId'), date(record.startedAt), date(record.endedAt),
       duration(record.activeDurationMs), text(record.pageViewsCount),
-      record.device && typeof record.device === 'object'
-        ? [record.device.device, record.device.browser, record.device.os].filter(Boolean).join(' · ') || '—'
-        : '—',
+      device ? [device.device, device.browser, device.os].filter(Boolean).join(' · ') || '—' : '—',
     ];
     if (tab === 'events') {
       const props = record.properties && typeof record.properties === 'object' ? JSON.stringify(record.properties) : '';
