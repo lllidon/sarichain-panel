@@ -402,3 +402,22 @@ export function reviewInspectorApplication(token:string,memberId:string,status:'
 export function reviewInspectionReport(token:string,id:string,status:'approved'|'rejected',note:string) {
   return write<{id:string;status:string}>('/organization/inspections/requests/'+encodeURIComponent(id)+'/review','PATCH',token,{status,note});
 }
+
+
+export type TrackingTab = 'visitors' | 'sessions' | 'events' | 'audit';
+export type TrackingRecord = Record<string, unknown>;
+export type TrackingRecordPage = {
+  items: TrackingRecord[];
+  total: number;
+  page: number;
+  limit: number;
+};
+
+export function readTrackingRecords(
+  tab: TrackingTab, token: string, page: number, search: string, signal: AbortSignal,
+) {
+  const query = new URLSearchParams({ page: String(page), limit: '20', search });
+  return request<TrackingRecordPage>(`/tracking/${tab}?${query}`, {
+    signal, headers: { Authorization: `Bearer ${token}` },
+  });
+}
