@@ -566,3 +566,11 @@ export function readFinancialReconciliations(token:string,signal:AbortSignal) {
 export function runFinancialReconciliation(token:string) {
   return write<FinancialReconciliation>('/admin/financial/reconciliation/run','POST',token,{});
 }
+
+export type FinancialMigrationResult = {
+  migrationId:string; done:boolean; batchProcessed?:number; batchSkipped?:number;
+  processed:number; skipped:number; remaining?:number;
+};
+export function backfillLegacyKarsha(token:string) {
+  return write<FinancialMigrationResult>('/admin/financial/migrations/legacy-karsha/run','POST',token,{});
+}
