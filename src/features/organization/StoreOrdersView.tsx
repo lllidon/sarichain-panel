@@ -13,8 +13,8 @@ const availableStatuses = Object.entries(statusLabels);
 const editableStatuses = availableStatuses.filter(([value]) => value === 'cancelled');
 const colors: Record<string, string> = { slate: 'slate', blue: 'blue', amber: 'amber', violet: 'violet', green: 'green', rose: 'rose' };
 const fallbackConfig: StoreOrderBoardConfig = { columns: [
-  { id: 'pending', title: 'سفارش جدید', statuses: ['pending'], color: 'slate', actions: [{ id: 'confirm', label: 'تأیید سفارش', type: 'status', targetStatus: 'confirmed' }, { id: 'reject', label: 'رد سفارش', type: 'status', targetStatus: 'cancelled' }, { id: 'print', label: 'چاپ سفارش', type: 'print' }] },
-  { id: 'confirmed', title: 'تأیید شده', statuses: ['confirmed'], color: 'blue', actions: [{ id: 'prepare', label: 'شروع آماده‌سازی', type: 'status', targetStatus: 'processing' }, { id: 'print', label: 'چاپ سفارش', type: 'print' }] },
+  { id: 'pending', title: 'سفارش جدید', statuses: ['pending'], color: 'slate', actions: [{ id: 'reject', label: 'رد سفارش', type: 'status', targetStatus: 'cancelled' }, { id: 'print', label: 'چاپ سفارش', type: 'print' }] },
+  { id: 'confirmed', title: 'تأیید شده', statuses: ['confirmed'], color: 'blue', actions: [{ id: 'print', label: 'چاپ سفارش', type: 'print' }] },
   { id: 'processing', title: 'در حال آماده‌سازی', statuses: ['processing'], color: 'amber', actions: [{ id: 'print', label: 'چاپ سفارش', type: 'print' }] },
   { id: 'ready_for_pickup', title: 'آماده بارگیری', statuses: ['ready_for_pickup'], color: 'violet', actions: [{ id: 'print', label: 'چاپ سفارش', type: 'print' }] },
   { id: 'driver_assigned', title: 'راننده تعیین شد', statuses: ['driver_assigned'], color: 'blue', actions: [{ id: 'print', label: 'چاپ سفارش', type: 'print' }] },
