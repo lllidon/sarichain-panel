@@ -139,6 +139,8 @@ export default function LogisticsManagementView({ token, onExpired }: { token:st
                   <div className="logistics-rule-flags">
                     <label><input type="checkbox" checked={rule.allowSingleOrder} onChange={event=>updateVehicle(type,'allowSingleOrder',event.target.checked)}/> پیشنهاد تکی</label>
                     <label><input type="checkbox" checked={rule.allowConsolidated} onChange={event=>updateVehicle(type,'allowConsolidated',event.target.checked)}/> پیشنهاد تجمیعی</label>
+                    <label><input type="checkbox" checked={rule.supportsRefrigeration} onChange={event=>updateVehicle(type,'supportsRefrigeration',event.target.checked)}/> زنجیره سرد</label>
+                    <label><input type="checkbox" checked={rule.supportsFragile} onChange={event=>updateVehicle(type,'supportsFragile',event.target.checked)}/> بار حساس و شکستنی</label>
                   </div>
                   <div className="tariff-grid">
                     <label>حداقل وزن قابل پیشنهاد (kg)<input type="number" min="0" step="1" value={rule.minBillableWeightKg} onChange={event=>updateVehicle(type,'minBillableWeightKg',Number(event.target.value))}/></label>

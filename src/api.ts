@@ -579,7 +579,7 @@ export function backfillLegacyKarsha(token:string) {
 
 export type LogisticsVehicleType = 'motorcycle'|'car'|'pickup'|'van'|'truckette'|'truck';
 export type LogisticsVehicleRule = {
-  allowSingleOrder:boolean; allowConsolidated:boolean; minBillableWeightKg:number;
+  allowSingleOrder:boolean; allowConsolidated:boolean; supportsRefrigeration:boolean; supportsFragile:boolean; minBillableWeightKg:number;
   minFillRatio:number; maxStops:number; defaultCapacityM3:number; singleFallbackAfterMinutes:number;
 };
 export type LogisticsPolicy = {
@@ -605,8 +605,8 @@ export function saveLogisticsPolicy(token:string,fields:Partial<LogisticsPolicy>
   return write<LogisticsPolicy>('/logistics/admin/policy','PATCH',token,fields);
 }
 export function readLogisticsShipments(token:string,status:string,signal:AbortSignal) {
-  const query=new URLSearchParams(status?{status}:{});
-  return request<LogisticsShipment[]>('/logistics/admin/shipments'+(query.size?'?'+query:''),{signal,headers:{Authorization:'Bearer '+token}});
+  const query=status?'?status='+encodeURIComponent(status):'';
+  return request<LogisticsShipment[]>('/logistics/admin/shipments'+query,{signal,headers:{Authorization:'Bearer '+token}});
 }
 export function runLogisticsBatching(token:string) {
   return write<{created:number}>('/logistics/admin/batching/run','POST',token,{});
