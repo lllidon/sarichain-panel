@@ -10,7 +10,7 @@ const statusLabels: Record<string, string> = {
   shipped: 'ارسال شده', completed: 'تحویل شده', cancelled: 'لغو شده', returned: 'مرجوعی',
 };
 const availableStatuses = Object.entries(statusLabels);
-const editableStatuses = availableStatuses.filter(([value]) => ['pending', 'confirmed', 'processing', 'cancelled', 'returned'].includes(value));
+const editableStatuses = availableStatuses.filter(([value]) => value === 'cancelled');
 const colors: Record<string, string> = { slate: 'slate', blue: 'blue', amber: 'amber', violet: 'violet', green: 'green', rose: 'rose' };
 const fallbackConfig: StoreOrderBoardConfig = { columns: [
   { id: 'pending', title: 'سفارش جدید', statuses: ['pending'], color: 'slate', actions: [{ id: 'confirm', label: 'تأیید سفارش', type: 'status', targetStatus: 'confirmed' }, { id: 'reject', label: 'رد سفارش', type: 'status', targetStatus: 'cancelled' }, { id: 'print', label: 'چاپ سفارش', type: 'print' }] },
