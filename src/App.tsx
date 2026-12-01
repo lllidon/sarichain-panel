@@ -164,8 +164,11 @@ export default function App() {
         <a href="#transport" aria-current={isTransport ? 'page' : undefined}><Truck size={18} /> وسایل نقلیه</a>
         <a href="#transport-tariffs" aria-current={isTransportTariffs ? 'page' : undefined}><Calculator size={18} /> زون‌بندی و تعرفه حمل</a>
         <a href="#karsha" aria-current={isKarsha ? 'page' : undefined}><Coins size={18} /> مدیریت کارسا</a>
-        <a href="#financial" aria-current={isFinancial ? 'page' : undefined}><Coins size={18} /> هسته مالی دهات</a>
         <a href="#home-slides" aria-current={isHomeSlides ? 'page' : undefined}><ImagePlus size={18} /> اسلایدر صفحه اصلی</a>
+      </nav>}
+      {token && canReviewUpgrades && <nav className="sidebar-menu members-menu" aria-label="مالی">
+        <h2>مالی</h2>
+        <a href="#financial" aria-current={isFinancial ? 'page' : undefined}><Coins size={18} /> هسته مالی دهات</a>
       </nav>}
       {token && canReviewUpgrades && <nav className="sidebar-menu members-menu" aria-label="نظارت">
         <h2>نظارت</h2>
