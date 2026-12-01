@@ -103,6 +103,11 @@ flowchart TD
 - Tabs show visitor IDs, sessions, authenticated member activity events and authentication/security/account-CRUD audit records. Audit rows include actor and target IDs; selecting a visitor ID filters the sessions tab. This is a log browser, not an analytics dashboard or campaign manager.
 - Guest records contain only browser-session IDs and minimal session timestamps; no guest page behavior is available by design. Guest and authenticated member histories remain separate. Records are retained by backend TTL indexes for approximately six months.
 
+## Catalog producer price limits
+
+- Product catalog editing exposes minimum and maximum allowed producer offer prices in Karsha per sale unit. These are stored on the product price range and enforced by the backend when a producer creates or imports an offer.
+- If a product has no configured range, producer offer creation is blocked until management sets both bounds. Variants can use their own range or inherit the master product range.
+
 ## Change-impact guide
 - Navigation, URL hash sections, session and theme: `src/App.tsx`.
 - HTTP routes, request/response types and token headers: `src/api.ts`.
