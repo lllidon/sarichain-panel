@@ -70,6 +70,7 @@ export default function LogisticsManagementView({ token, onExpired }: { token:st
       const saved=await saveLogisticsPolicy(token,{
         enabled:policy.enabled,
         aggregation:policy.aggregation,
+        interprovincial:policy.interprovincial,
         vehicleRules:policy.vehicleRules,
       });
       setPolicy(saved);
@@ -128,6 +129,17 @@ export default function LogisticsManagementView({ token, onExpired }: { token:st
               <label>حداکثر توقف تخلیه<input type="number" min="1" max="100" value={policy.aggregation.maxDropoffStops} onChange={event=>updateAggregation('maxDropoffStops',Number(event.target.value))}/></label>
             </div>
             <p className="transport-hub-note">نسبت هزینه راننده در مقدار اولیه ۰٫۸ است؛ یعنی از مجموع کرایه دریافتی، ۸۰٪ هزینه حمل و ۲۰٪ حاشیه لجستیکی دهات محاسبه می‌شود. کرایه مشتری تغییر نمی‌کند.</p>
+          </div>
+          <div className="logistics-policy-section">
+            <header><b>حمل بین‌استانی</b><span>تشکیل محموله بر اساس حداقل بار اقتصادی و مهلت انتظار</span></header>
+            <div className="tariff-grid">
+              <label>حمل بین‌استانی فعال باشد<input type="checkbox" checked={policy.interprovincial.enabled} onChange={event=>setPolicy(current=>current?({...current,interprovincial:{...current.interprovincial,enabled:event.target.checked}}):current)}/></label>
+              <label>حداقل تعداد سفارش<input type="number" min="1" max="100" value={policy.interprovincial.minOrders} onChange={event=>setPolicy(current=>current?({...current,interprovincial:{...current.interprovincial,minOrders:Number(event.target.value)}}):current)}/></label>
+              <label>حداقل وزن محموله (kg)<input type="number" min="0" step="1" value={policy.interprovincial.minWeightKg} onChange={event=>setPolicy(current=>current?({...current,interprovincial:{...current.interprovincial,minWeightKg:Number(event.target.value)}}):current)}/></label>
+              <label>حداقل حجم محموله (m³)<input type="number" min="0" step="0.1" value={policy.interprovincial.minVolumeM3} onChange={event=>setPolicy(current=>current?({...current,interprovincial:{...current.interprovincial,minVolumeM3:Number(event.target.value)}}):current)}/></label>
+              <label>حداکثر زمان انتظار (ساعت)<input type="number" min="1" max="720" value={policy.interprovincial.maxWaitHours} onChange={event=>setPolicy(current=>current?({...current,interprovincial:{...current.interprovincial,maxWaitHours:Number(event.target.value)}}):current)}/></label>
+            </div>
+            <p className="transport-hub-note">تا زمان تکمیل حداقل بار، پیشنهاد حمل بین‌استانی به ناوگان سنگین ارسال نمی‌شود. پس از پایان مهلت، امکان پیشنهاد مستقل طبق ظرفیت و سیاست وسیله بررسی می‌شود.</p>
           </div>
           <div className="logistics-policy-section">
             <header><b>قواعد تخصیص ناوگان</b><span>نوع وسیله، حداقل بار اقتصادی و محدودیت ظرفیت</span></header>

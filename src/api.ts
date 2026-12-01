@@ -585,6 +585,7 @@ export type LogisticsVehicleRule = {
 export type LogisticsPolicy = {
   _id:'default'; enabled:boolean; version:number;
   vehicleRules:Record<LogisticsVehicleType,LogisticsVehicleRule>;
+  interprovincial:{enabled:boolean;minOrders:number;minWeightKg:number;minVolumeM3:number;maxWaitHours:number};
   aggregation:{
     enabled:boolean; scanIntervalSeconds:number; minOrders:number; maxOrders:number;
     pickupRadiusKm:number; destinationRadiusKm:number; maxOfferMinutes:number;
