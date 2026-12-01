@@ -31,7 +31,7 @@ export default function KarshaManagementView({token,onExpired}:{token:string;onE
     event.preventDefault();setBusy(true);setError('');setNotice('');
     const value=rate.trim()===''?null:Number(rate);
     if(value!==null&&(!Number.isFinite(value)||value<=0)){setError('نرخ باید عددی مثبت بر حسب تومان باشد.');setBusy(false);return;}
-    try{const saved=await saveKarshaPolicy(token,value);setPolicy(saved);setNotice('نرخ روز کارسا ذخیره شد.');}
+    try{const saved=await saveKarshaPolicy(token,value);setPolicy(saved);setNotice('نرخ مرجع سیاست کارسا ذخیره شد. برای استفاده در شارژ و برداشت کیف پول، نرخ باید در بخش «هسته مالی دهات» پیشنهاد و پس از تأیید منتشر شود.');}
     catch(e){if(e instanceof ApiError&&e.status===401)onExpired();else setError(e instanceof Error?e.message:'ذخیره نرخ ناموفق بود.');}
     finally{setBusy(false);}
   }
@@ -48,7 +48,7 @@ export default function KarshaManagementView({token,onExpired}:{token:string;onE
     finally{setBusy(false);}
   }
   return <main className="workspace karsha-admin-workspace">
-    <div className="page-heading"><div className="page-icon"><Coins size={23}/></div><div><h1>مدیریت کارسا</h1><p>نرخ روز، سیاست کاهش ماهانه، دفتر کل و اصلاح موجودی اعضا</p></div><button className="icon-button" type="button" onClick={refresh} aria-label="بازخوانی"><RefreshCw size={17}/></button></div>
+    <div className="page-heading"><div className="page-icon"><Coins size={23}/></div><div><h1>مدیریت کارسا</h1><p>نرخ مرجع سیاست کارسا، سیاست کاهش ماهانه، دفتر کل و اصلاح موجودی اعضا</p></div><button className="icon-button" type="button" onClick={refresh} aria-label="بازخوانی"><RefreshCw size={17}/></button></div>
     {error&&<p className="catalog-notice error-message" role="alert">{error}</p>}
     {notice&&<p className="catalog-notice" role="status">{notice}</p>}
     {!policy?<div className="table-state">در حال دریافت سیاست کارسا…</div>:<>
@@ -61,10 +61,10 @@ export default function KarshaManagementView({token,onExpired}:{token:string;onE
           <article><span>مصرف سهمیه</span><strong>FIFO</strong></article>
         </div>
         <form className="karsha-rate-form" onSubmit={saveRate}>
-          <label>نرخ هر کارسا به تومان<input type="number" min="0.0001" step="0.01" value={rate} onChange={e=>setRate(e.target.value)} placeholder="نرخ را وارد کنید؛ تا آن زمان نرخ تعیین نشده"/></label>
+          <label>نرخ مرجع هر کارسا به تومان<input type="number" min="0.01" step="0.01" value={rate} onChange={e=>setRate(e.target.value)} placeholder="نرخ را وارد کنید؛ تا آن زمان نرخ تعیین نشده"/></label>
           <button className="primary-button" disabled={busy}><Save size={15}/> ذخیره نرخ روز</button>
         </form>
-        <p className="karsha-admin-help">نرخ اولیه عمداً خالی است تا مبلغی بدون تأیید مدیریت به‌عنوان نرخ واقعی ثبت نشود. نرخ هر تراکنش در همان لحظه در دفتر کل ذخیره می‌شود.</p>
+        <p className="karsha-admin-help">این مقدار فقط نرخ مرجع سیاست کارسا و سوابق دفتر کل این بخش است؛ به‌تنهایی نرخ قابل استفاده در شارژ و برداشت کیف پول جدید را منتشر نمی‌کند. برای انتشار نرخ مشتریان، در بخش «هسته مالی دهات» یک پیشنهاد نرخ ثبت و آن را تأیید کنید.</p>
       </section>
       <section className="tariff-card">
         <div className="transport-admin-section-heading"><div><h2><ArrowUpCircle size={18}/> ثبت افزایش یا کاهش دستی</h2><p>هر اصلاح با شناسه مدیر، علت و کلید یکتا ثبت می‌شود.</p></div></div>

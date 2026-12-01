@@ -116,7 +116,7 @@ export default function FinancialManagementView({ token, onExpired }: { token:st
       <section className="tariff-card">
         <div className="transport-admin-section-heading"><div><h2><Coins size={18}/> پیشنهاد و انتشار نرخ کارسا</h2><p>مبنای خودکار نسخه فعلی، نرخ منتشرشده قبلی با درصد تعدیل است؛ مدیر نرخ نهایی را بازبینی و تأیید می‌کند.</p></div></div>
         <form className="karsha-rate-form" onSubmit={createRate}>
-          <label>نرخ پیشنهادی هر کارسا (تومان)<input type="number" min="1" step="1" value={rate} onChange={e=>setRate(e.target.value)} required /></label>
+          <label>نرخ پیشنهادی هر کارسا (تومان)<input type="number" min="0.01" step="0.01" value={rate} onChange={e=>setRate(e.target.value)} required /></label>
           <label>درصد تعدیل نسبت به نرخ قبلی<input type="number" min="-90" max="500" step="0.01" value={adjustment} onChange={e=>setAdjustment(e.target.value)} /></label>
           <label>توضیحات تغییر<input value={note} onChange={e=>setNote(e.target.value)} maxLength={500} placeholder="علت یا مبنای پیشنهاد نرخ" /></label>
           <button className="primary-button" disabled={busy==='rate'}>ثبت پیشنهاد نرخ</button>
