@@ -166,7 +166,7 @@ export default function LogisticsManagementView({ token, onExpired }: { token:st
             </div>
           </div>
           <div className="tariff-actions">
-            <small>ظرفیت وزنی از مشخصات تأییدشده وسیله نقلیه خوانده می‌شود؛ ظرفیت حجمی در صورت ثبت، بر مقدار پیش‌فرض اولویت دارد.</small>
+            <small>ظرفیت وزنی از مشخصات تأییدشده وسیله نقلیه خوانده می‌شود؛ ظرفیت حجمی در صورت ثبت، بر مقدار پیش‌فرض اولویت دارد. محموله زنجیره سرد فقط به وسیله‌ای پیشنهاد می‌شود که اتاق آن در پرونده راننده «یخچال‌دار» ثبت شده و این قابلیت در سیاست همین نوع وسیله فعال باشد.</small>
             <button className="primary-button" type="submit" disabled={busy}><Save size={16}/>{busy?'در حال ذخیره…':'ذخیره سیاست لجستیک'}</button>
           </div>
         </section>
