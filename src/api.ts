@@ -512,3 +512,66 @@ export function readWeeklyBasketAggregation(token: string, date: string, signal:
     signal, headers: { Authorization: `Bearer ${token}` },
   });
 }
+
+
+export type FinancialDashboard = {
+  deposits: Array<{ _id: string; count: number; amountToman: number }>;
+  withdrawals: Array<{ _id: string; count: number; amountToman: number; amountKarsa: number }>;
+  wallets: { totalKarsa: number; availableKarsa: number; reservedKarsa: number; customers: number };
+  currentRate: { rateTomanPerKarsha: number; effectiveFrom?: string; version?: number } | null;
+};
+export type FinancialRequest = {
+  _id: string; memberId: string; status: string; method?: string; amountToman: number;
+  amountKarsa: number; rateTomanPerKarsha: number; createdAt: string; bankTransfer?: { trackingCode?: string; payerName?: string; receiptNote?: string };
+  iban?: string; accountHolder?: string; bankTrackingCode?: string; member?: { fullName?: string; phone?: string; organization?: string };
+  reviewNote?: string; payoutStatus?: string;
+};
+export type FinancialRate = { _id: string; version: number; rateTomanPerKarsha: number; suggestedRateToman?: number; adjustmentPercent?: number; status: string; note?: string; createdAt: string; effectiveFrom?: string };
+export type FinancialJournal = { _id: string; journalNumber: string; sourceType: string; description: string; status: string; createdAt: string; entries: Array<{ accountCode: string; currency: string; debitMinor: string; creditMinor: string }> };
+export function readFinancialDashboard(token: string, signal: AbortSignal) {
+  return request<FinancialDashboard>('/admin/financial/dashboard', { signal, headers: { Authorization: `Bearer ${token}` } });
+}
+export function readFinancialRequests(token: string, kind: 'deposits'|'withdrawals', signal: AbortSignal) {
+  const status = kind === 'withdrawals' ? 'pending,approved' : 'pending';
+  return request<{items:FinancialRequest[];total:number}>(`/admin/financial/${kind}?status=${status}&page=1`, { signal, headers: { Authorization: `Bearer ${token}` } });
+}
+export function reviewFinancialRequest(token: string, kind: 'deposits'|'withdrawals', id: string, status: 'approved'|'rejected', note: string) {
+  return write<{id:string;status:string}>(`/admin/financial/${kind}/${id}/review`, 'POST', token, { status, note });
+}
+export function settleFinancialWithdrawal(token: string, id: string, trackingCode: string) {
+  return write<{id:string;status:string}>(`/admin/financial/withdrawals/${id}/settle`, 'POST', token, { trackingCode });
+}
+export function readFinancialRates(token: string, signal: AbortSignal) {
+  return request<{items:FinancialRate[]}>('/admin/financial/rates', { signal, headers: { Authorization: `Bearer ${token}` } });
+}
+export function proposeFinancialRate(token: string, fields: {baseRateToman:number;adjustmentPercent:number;rateTomanPerKarsha:number;note:string}) {
+  return write<FinancialRate>('/admin/financial/rates/proposals', 'POST', token, fields);
+}
+export function approveFinancialRate(token: string, id: string) {
+  return write<FinancialRate>(`/admin/financial/rates/${id}/approve`, 'POST', token, {});
+}
+export function readFinancialLedger(token: string, signal: AbortSignal) {
+  return request<{items:FinancialJournal[];total:number}>('/admin/financial/ledger?page=1', { signal, headers: { Authorization: `Bearer ${token}` } });
+}
+
+export type FinancialReconciliation = {
+  _id: string; createdAt: string; status: string; summary: {
+    walletsChecked: number; journalsChecked: number; walletLotMismatches: number;
+    walletLedgerMismatches: number; withdrawalReserveMismatches: number;
+    unbalancedJournals: number; reservedKarsa: number;
+  }; issues: Array<Record<string, unknown>>;
+};
+export function readFinancialReconciliations(token:string,signal:AbortSignal) {
+  return request<{items:FinancialReconciliation[]}>('/admin/financial/reconciliation',{signal,headers:{Authorization:`Bearer ${token}`}});
+}
+export function runFinancialReconciliation(token:string) {
+  return write<FinancialReconciliation>('/admin/financial/reconciliation/run','POST',token,{});
+}
+
+export type FinancialMigrationResult = {
+  migrationId:string; done:boolean; batchProcessed?:number; batchSkipped?:number;
+  processed:number; skipped:number; remaining?:number;
+};
+export function backfillLegacyKarsha(token:string) {
+  return write<FinancialMigrationResult>('/admin/financial/migrations/legacy-karsha/run','POST',token,{});
+}
