@@ -106,17 +106,21 @@ export default function WeeklyBasketsView({ token, onExpired }: { token: string;
     setLoading(true);
     setError('');
     try {
-      const [summaryData, subscriptionData, occurrenceData, calendarData] = await Promise.all([
+      const [summaryData, subscriptionData, occurrenceData] = await Promise.all([
         readWeeklyBasketSummary(token, signal),
         readWeeklyBasketSubscriptions(token, status, 1, signal),
         readWeeklyBasketOccurrences(token, date, status, 1, signal),
-        readWeeklyBasketOccurrencesRange(token, bounds.from, bounds.to, signal),
       ]);
       if (signal.aborted) return;
       setSummary(summaryData);
       setSubscriptions(subscriptionData.items);
       setOccurrences(occurrenceData.items);
-      setCalendarOccurrences(calendarData.items);
+      try {
+        const calendarData = await readWeeklyBasketOccurrencesRange(token, bounds.from, bounds.to, signal);
+        if (!signal.aborted) setCalendarOccurrences(calendarData.items);
+      } catch {
+        if (!signal.aborted) setCalendarOccurrences([]);
+      }
       try {
         const aggregationData = await readWeeklyBasketAggregation(token, date, signal);
         if (!signal.aborted) setAggregation(aggregationData);
