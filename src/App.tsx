@@ -6,12 +6,13 @@ import FinancialManagementView from './features/financial/FinancialManagementVie
 import TransportVehiclesView from './features/transport/TransportVehiclesView';
 import TransportOrdersView from './features/transport/TransportOrdersView';
 import TransportZoneTariffsView from './features/transport/TransportZoneTariffsView';
+import LogisticsManagementView from './features/transport/LogisticsManagementView';
 import AccountUpgradeRequestsView from './features/members/AccountUpgradeRequestsView';
 import InspectionManagementView from './features/inspections/InspectionManagementView';
 import SettingsDrawer from './features/organization/SettingsDrawer';
 import { roleLabels, type Access } from './features/organization/organization';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BookUser, Calculator, ClipboardList, FileCheck2, LogOut, Menu, Moon, PackageSearch, Settings, Sun, Truck, Users, X, Coins, ImagePlus, ClipboardCheck, Activity, CalendarDays } from 'lucide-react';
+import { BookUser, Calculator, ClipboardList, FileCheck2, LogOut, Menu, Moon, PackageSearch, Settings, Sun, Truck, Users, X, Coins, ImagePlus, ClipboardCheck, Activity, CalendarDays, Route } from 'lucide-react';
 import Login from './features/auth/Login';
 import CatalogView from './features/catalog/CatalogView';
 import InventoryView from './features/inventory/InventoryView';
@@ -26,9 +27,9 @@ import { type Section, sections } from './features/catalog/catalog';
 const tokenKey = 'sarichain-panel-token';
 const demoKey = 'sarichain-panel-demo';
 
-function getSection(): Section | MemberGroup | 'directory' | 'orders' | 'transport' | 'transport-orders' | 'transport-tariffs' | 'account-upgrades' | 'inventory' | 'store-kanban' | 'karsha' | 'home-slides' | 'inspections' | 'tracking' | 'weekly-baskets' | 'financial' {
+function getSection(): Section | MemberGroup | 'directory' | 'orders' | 'transport' | 'transport-orders' | 'transport-tariffs' | 'account-upgrades' | 'inventory' | 'store-kanban' | 'karsha' | 'home-slides' | 'inspections' | 'tracking' | 'weekly-baskets' | 'financial' | 'logistics' {
   const section = location.hash.slice(1);
-  if (section === 'directory' || section === 'orders' || section === 'transport' || section === 'transport-orders' || section === 'transport-tariffs' || section === 'account-upgrades' || section === 'inventory' || section === 'store-kanban' || section === 'karsha' || section === 'home-slides' || section === 'inspections' || section === 'tracking' || section === 'weekly-baskets' || section === 'financial') return section;
+  if (section === 'directory' || section === 'orders' || section === 'transport' || section === 'transport-orders' || section === 'transport-tariffs' || section === 'account-upgrades' || section === 'inventory' || section === 'store-kanban' || section === 'karsha' || section === 'home-slides' || section === 'inspections' || section === 'tracking' || section === 'weekly-baskets' || section === 'financial' || section === 'logistics') return section;
   if (Object.hasOwn(memberSections, section)) return section as MemberGroup;
   return Object.hasOwn(sections, section) ? section as Section : 'orders';
 }
@@ -127,7 +128,8 @@ export default function App() {
   const isInspections = visibleSection === 'inspections';
   const isTracking = visibleSection === 'tracking';
   const isWeeklyBaskets = visibleSection === 'weekly-baskets';
-  const current = isWeeklyBaskets ? { label: 'مدیریت سبدهای اشتراکی' } : isTracking ? { label: 'ثبت و نگهداری سوابق بازدید' } : isInspections ? { label: 'مدیریت نظارت' } : isHomeSlides ? { label: 'مدیریت اسلایدر صفحه اصلی' } : isFinancial ? { label: 'هسته مالی دهات' } : isKarsha ? { label: 'مدیریت کارسا' } : isStoreKanban ? { label: 'مدیریت سفارشات' } : isOrders ? { label: 'سفارش‌ها' } : isInventory ? { label: 'مدیریت موجودی' } : isAccountUpgrades ? { label: 'درخواست ارتقای حساب' } : isTransportOrders ? { label: 'سفارش‌های حمل' } : isTransportTariffs ? { label: 'زون‌بندی و تعرفه حمل' } : isTransport ? { label: 'وسایل نقلیه' } : isDirectory ? { label: 'بانک تأمین‌کنندگان' } : isMembers ? (section === 'users' ? memberSections.users : { label: 'همکاران' }) : sections[section as Section];
+  const isLogistics = visibleSection === 'logistics';
+  const current = isLogistics ? { label: 'هسته لجستیک' } : isWeeklyBaskets ? { label: 'مدیریت سبدهای اشتراکی' } : isTracking ? { label: 'ثبت و نگهداری سوابق بازدید' } : isInspections ? { label: 'مدیریت نظارت' } : isHomeSlides ? { label: 'مدیریت اسلایدر صفحه اصلی' } : isFinancial ? { label: 'هسته مالی دهات' } : isKarsha ? { label: 'مدیریت کارسا' } : isStoreKanban ? { label: 'مدیریت سفارشات' } : isOrders ? { label: 'سفارش‌ها' } : isInventory ? { label: 'مدیریت موجودی' } : isAccountUpgrades ? { label: 'درخواست ارتقای حساب' } : isTransportOrders ? { label: 'سفارش‌های حمل' } : isTransportTariffs ? { label: 'زون‌بندی و تعرفه حمل' } : isTransport ? { label: 'وسایل نقلیه' } : isDirectory ? { label: 'بانک تأمین‌کنندگان' } : isMembers ? (section === 'users' ? memberSections.users : { label: 'همکاران' }) : sections[section as Section];
   const canReviewUpgrades = access?.role === 'management' || access?.role === 'admin';
   const hasNavigation = signedIn && Boolean(demo || access);
   const identity = (
@@ -163,6 +165,7 @@ export default function App() {
         <a href="#transport-orders" aria-current={isTransportOrders ? 'page' : undefined}><ClipboardList size={18} /> سفارش‌های حمل</a>
         <a href="#transport" aria-current={isTransport ? 'page' : undefined}><Truck size={18} /> وسایل نقلیه</a>
         <a href="#transport-tariffs" aria-current={isTransportTariffs ? 'page' : undefined}><Calculator size={18} /> زون‌بندی و تعرفه حمل</a>
+        <a href="#logistics" aria-current={isLogistics ? 'page' : undefined}><Route size={18} /> هسته لجستیک</a>
         <a href="#karsha" aria-current={isKarsha ? 'page' : undefined}><Coins size={18} /> مدیریت کارسا</a>
         <a href="#home-slides" aria-current={isHomeSlides ? 'page' : undefined}><ImagePlus size={18} /> اسلایدر صفحه اصلی</a>
       </nav>}
@@ -210,7 +213,7 @@ export default function App() {
               aria-controls="mobile-navigation" aria-expanded={menuOpen}
               onClick={() => { menu.current?.showModal(); setMenuOpen(true); }}><Menu size={21} /></button>}
             {!signedIn ? <a href="./" className="identity"><img src="/img/sarichain-logo.svg" alt="پنل ساری‌چین" width="116" height="39" /></a>
-            : <span className="header-context">{!isOrders && <>{isStoreKanban || isKarsha || isInventory || isTransport || isTransportOrders || isTransportTariffs || isHomeSlides || isInspections || isWeeklyBaskets || isFinancial ? 'عملیات' : isTracking ? 'گزارش‌ها' : isDirectory ? 'معرفی' : isMembers ? 'اعضا' : 'کاتالوگ'} <span aria-hidden="true">/</span></>}{current.label}</span>}
+            : <span className="header-context">{!isOrders && <>{isStoreKanban || isKarsha || isInventory || isTransport || isTransportOrders || isTransportTariffs || isHomeSlides || isInspections || isWeeklyBaskets || isFinancial || isLogistics ? 'عملیات' : isTracking ? 'گزارش‌ها' : isDirectory ? 'معرفی' : isMembers ? 'اعضا' : 'کاتالوگ'} <span aria-hidden="true">/</span></>}{current.label}</span>}
           </div>
           <div className="header-actions">
             {signedIn && <span className={demo ? 'mode demo' : 'mode'}>{demo ? 'داده آزمایشی' : access ? roleLabels[access.role] : 'داده بک‌اند'}</span>}
@@ -250,6 +253,9 @@ export default function App() {
               : isInventory && token && access?.role === 'management'
                 ? <InventoryView token={token} onExpired={expire} />
               : isInventory ? <main className="workspace"><p role="alert">این بخش فقط برای نقش مدیریت در دسترس است.</p></main>
+              : isLogistics && token && access?.role === 'management'
+                ? <LogisticsManagementView token={token} onExpired={expire} />
+              : isLogistics ? <main className="workspace"><p role="alert">این بخش فقط برای نقش مدیریت در دسترس است.</p></main>
               : isTransportOrders && token && access?.role === 'management'
                 ? <TransportOrdersView token={token} onExpired={expire} />
               : isTransportTariffs && token && access?.role === 'management'
@@ -265,7 +271,7 @@ export default function App() {
               : isAccountUpgrades ? <main className="workspace"><p role="alert">این بخش فقط برای مدیریت در دسترس است.</p></main>
               : isTransport && token && access?.role === 'management'
                 ? <TransportVehiclesView token={token} onExpired={expire} />
-                : (isTransport || isTransportOrders || isTransportTariffs) ? <main className="workspace"><p role="alert">این بخش فقط برای نقش مدیریت در دسترس است.</p></main>
+                : (isTransport || isTransportOrders || isTransportTariffs || isLogistics) ? <main className="workspace"><p role="alert">این بخش فقط برای نقش مدیریت در دسترس است.</p></main>
                 : isDirectory
                 ? <SuppliersView token={token} onExpired={expire} />
                 : isMembers

@@ -575,3 +575,39 @@ export type FinancialMigrationResult = {
 export function backfillLegacyKarsha(token:string) {
   return write<FinancialMigrationResult>('/admin/financial/migrations/legacy-karsha/run','POST',token,{});
 }
+
+
+export type LogisticsVehicleType = 'motorcycle'|'car'|'pickup'|'van'|'truckette'|'truck';
+export type LogisticsVehicleRule = {
+  allowSingleOrder:boolean; allowConsolidated:boolean; minBillableWeightKg:number;
+  minFillRatio:number; maxStops:number; defaultCapacityM3:number; singleFallbackAfterMinutes:number;
+};
+export type LogisticsPolicy = {
+  _id:'default'; enabled:boolean; version:number;
+  vehicleRules:Record<LogisticsVehicleType,LogisticsVehicleRule>;
+  aggregation:{
+    enabled:boolean; scanIntervalSeconds:number; minOrders:number; maxOrders:number;
+    pickupRadiusKm:number; destinationRadiusKm:number; maxOfferMinutes:number;
+    minSavingsKar:number; driverCostRatio:number; maxPickupStops:number; maxDropoffStops:number;
+  };
+  financial:{currency:'KAR';precision:number;savingsRecipient:'platform';allocationBasis:'chargeable_weight'};
+};
+export type LogisticsShipment = {
+  _id:string; status:string; orderIds:string[]; totalWeightKg:number; totalVolumeM3:number;
+  totalBillableWeightKg:number; createdAt:string; expiresAt?:string; acceptedAt?:string;
+  financials?:{customerFreightTotalKar:number;driverPayoutTotalKar:number;platformLogisticsMarginKar:number};
+  assignedDriverId?:string; vehicleType?:LogisticsVehicleType; loadingDate?:string; loadingSlot?:string;
+};
+export function readLogisticsPolicy(token:string,signal:AbortSignal) {
+  return request<LogisticsPolicy>('/logistics/admin/policy',{signal,headers:{Authorization:'Bearer '+token}});
+}
+export function saveLogisticsPolicy(token:string,fields:Partial<LogisticsPolicy>) {
+  return write<LogisticsPolicy>('/logistics/admin/policy','PATCH',token,fields);
+}
+export function readLogisticsShipments(token:string,status:string,signal:AbortSignal) {
+  const query=new URLSearchParams(status?{status}:{});
+  return request<LogisticsShipment[]>('/logistics/admin/shipments'+(query.size?'?'+query:''),{signal,headers:{Authorization:'Bearer '+token}});
+}
+export function runLogisticsBatching(token:string) {
+  return write<{created:number}>('/logistics/admin/batching/run','POST',token,{});
+}
