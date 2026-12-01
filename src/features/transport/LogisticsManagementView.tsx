@@ -12,7 +12,7 @@ const vehicleLabels: Record<LogisticsVehicleType,string> = {
   motorcycle: 'موتورسیکلت', car: 'سواری', pickup: 'وانت', van: 'ون', truckette: 'کامیونت', truck: 'کامیون',
 };
 const statusLabels: Record<string,string> = {
-  offered: 'آماده پیشنهاد', accepting: 'در حال پذیرش', assigned: 'واگذار شده',
+  offered: 'آماده پیشنهاد', accepting: 'در حال پذیرش', assigned: 'واگذار شده', completed: 'تکمیل شده',
   expired: 'منقضی', cancelled: 'لغو شده',
 };
 const dateTime = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' });
@@ -180,6 +180,7 @@ export default function LogisticsManagementView({ token, onExpired }: { token:st
             <option value="">همه وضعیت‌ها</option>
             <option value="offered">آماده پذیرش</option>
             <option value="assigned">واگذار شده</option>
+            <option value="completed">تکمیل شده</option>
             <option value="expired">منقضی</option>
             <option value="cancelled">لغو شده</option>
           </select>
