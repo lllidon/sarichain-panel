@@ -6,6 +6,7 @@ const money = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 });
 const dates = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' });
 const statusLabels: Record<string, string> = {
   pending: 'در انتظار بررسی', confirmed: 'تأیید شده', processing: 'در حال آماده‌سازی',
+  ready_for_pickup: 'آماده بارگیری راننده', driver_assigned: 'راننده تعیین شده', in_transit: 'در مسیر تحویل',
   shipped: 'ارسال شده', completed: 'تحویل شده', cancelled: 'لغو شده', returned: 'مرجوعی',
 };
 const availableStatuses = Object.entries(statusLabels);
@@ -13,8 +14,11 @@ const colors: Record<string, string> = { slate: 'slate', blue: 'blue', amber: 'a
 const fallbackConfig: StoreOrderBoardConfig = { columns: [
   { id: 'pending', title: 'سفارش جدید', statuses: ['pending'], color: 'slate', actions: [{ id: 'confirm', label: 'تأیید سفارش', type: 'status', targetStatus: 'confirmed' }, { id: 'reject', label: 'رد سفارش', type: 'status', targetStatus: 'cancelled' }, { id: 'print', label: 'چاپ سفارش', type: 'print' }] },
   { id: 'confirmed', title: 'تأیید شده', statuses: ['confirmed'], color: 'blue', actions: [{ id: 'prepare', label: 'شروع آماده‌سازی', type: 'status', targetStatus: 'processing' }, { id: 'print', label: 'چاپ سفارش', type: 'print' }] },
-  { id: 'processing', title: 'در حال آماده‌سازی', statuses: ['processing'], color: 'amber', actions: [{ id: 'ship', label: 'ثبت ارسال', type: 'status', targetStatus: 'shipped' }, { id: 'print', label: 'چاپ سفارش', type: 'print' }] },
-  { id: 'shipped', title: 'ارسال شده', statuses: ['shipped'], color: 'violet', actions: [{ id: 'complete', label: 'تأیید تحویل', type: 'status', targetStatus: 'completed' }, { id: 'print', label: 'چاپ سفارش', type: 'print' }] },
+  { id: 'processing', title: 'در حال آماده‌سازی', statuses: ['processing'], color: 'amber', actions: [{ id: 'print', label: 'چاپ سفارش', type: 'print' }] },
+  { id: 'ready_for_pickup', title: 'آماده بارگیری', statuses: ['ready_for_pickup'], color: 'violet', actions: [{ id: 'print', label: 'چاپ سفارش', type: 'print' }] },
+  { id: 'driver_assigned', title: 'راننده تعیین شد', statuses: ['driver_assigned'], color: 'blue', actions: [{ id: 'print', label: 'چاپ سفارش', type: 'print' }] },
+  { id: 'in_transit', title: 'در مسیر تحویل', statuses: ['in_transit'], color: 'violet', actions: [{ id: 'print', label: 'چاپ سفارش', type: 'print' }] },
+  { id: 'shipped', title: 'ارسال قدیمی', statuses: ['shipped'], color: 'violet', actions: [{ id: 'print', label: 'چاپ سفارش', type: 'print' }] },
   { id: 'completed', title: 'تحویل شده', statuses: ['completed'], color: 'green', actions: [{ id: 'print', label: 'چاپ سفارش', type: 'print' }] },
   { id: 'exceptions', title: 'لغو و مرجوعی', statuses: ['cancelled', 'returned'], color: 'rose', actions: [{ id: 'print', label: 'چاپ سفارش', type: 'print' }] },
 ] };
