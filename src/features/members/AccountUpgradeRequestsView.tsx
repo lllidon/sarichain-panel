@@ -76,11 +76,11 @@ export default function AccountUpgradeRequestsView({ token, onExpired }: { token
           }).join('، ') || '—'}</b></p>
         </div>}
         {item.requestedCategoryIds?.length ? <p>دسته‌بندی‌های درخواستی: <bdi>{(item.requestedCategoryLabels || item.requestedCategoryIds).join('، ')}</bdi></p> : null}
-        <h3>مدارک ارسالی</h3>
+        {item.documents?.length > 0 && <><h3>مدارک ارسالی</h3>
         <div className="account-upgrade-admin-docs">{item.documents.map(doc => <a key={doc.type} href={doc.dataUrl} target="_blank" rel="noreferrer">
           {doc.mimeType.startsWith('image/') ? <img src={doc.dataUrl} alt={docLabels[doc.type] || doc.type}/> : <FileText size={28}/>}
           <span>{docLabels[doc.type] || doc.type}<small>{doc.fileName}</small></span>
-        </a>)}</div>
+        </a>)}</div></>}
         <label className="account-upgrade-admin-note">یادداشت بررسی / دلیل رد یا تکمیل مدارک
           <textarea rows={2} maxLength={500} value={notes[item._id] || ''} onChange={event => setNotes(current => ({ ...current, [item._id]: event.target.value }))}/>
         </label>
