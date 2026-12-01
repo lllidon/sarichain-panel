@@ -557,6 +557,7 @@ export function readFinancialLedger(token: string, signal: AbortSignal) {
 export type FinancialReconciliation = {
   _id: string; createdAt: string; status: string; summary: {
     walletsChecked: number; journalsChecked: number; walletLotMismatches: number;
+    walletLedgerMismatches: number; withdrawalReserveMismatches: number;
     unbalancedJournals: number; reservedKarsa: number;
   }; issues: Array<Record<string, unknown>>;
 };
