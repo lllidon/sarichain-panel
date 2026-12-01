@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { BadgeCheck, Banknote, BookOpen, Coins, RefreshCw, ShieldCheck, Wallet } from 'lucide-react';
 import {
-  ApiError, approveFinancialRate, proposeFinancialRate, readFinancialDashboard, readFinancialLedger,
+  ApiError, approveFinancialRate, backfillLegacyKarsha, proposeFinancialRate, readFinancialDashboard, readFinancialLedger,
   readFinancialRates, readFinancialRequests, readFinancialReconciliations, runFinancialReconciliation, reviewFinancialRequest, settleFinancialWithdrawal,
-  type FinancialDashboard, type FinancialJournal, type FinancialRate, type FinancialRequest, type FinancialReconciliation,
+  type FinancialDashboard, type FinancialJournal, type FinancialRate, type FinancialRequest, type FinancialReconciliation, type FinancialMigrationResult,
 } from '../../api';
 
 const money = new Intl.NumberFormat('fa-IR');
@@ -18,6 +18,7 @@ export default function FinancialManagementView({ token, onExpired }: { token:st
   const [rates,setRates]=useState<FinancialRate[]>([]);
   const [journals,setJournals]=useState<FinancialJournal[]>([]);
   const [reconciliations,setReconciliations]=useState<FinancialReconciliation[]>([]);
+  const [migration,setMigration]=useState<FinancialMigrationResult|null>(null);
   const [rate,setRate]=useState('');
   const [adjustment,setAdjustment]=useState('0');
   const [note,setNote]=useState('');
@@ -75,6 +76,14 @@ export default function FinancialManagementView({ token, onExpired }: { token:st
       await proposeFinancialRate(token,{baseRateToman:base,adjustmentPercent:delta,rateTomanPerKarsha:value,note});
       setNotice('نسخه پیشنهادی نرخ ثبت شد؛ برای اعمال باید تأیید شود.');setNote('');refresh();
     }catch(e){if(e instanceof ApiError&&e.status===401)onExpired();else setError(e instanceof Error?e.message:'ثبت نرخ ناموفق بود.');}
+    finally{setBusy('');}
+  }
+  async function migrateLegacy(){
+    setBusy('migration');setError('');setNotice('');
+    try{
+      const result=await backfillLegacyKarsha(token);setMigration(result);
+      setNotice(result.done?'انتقال سوابق قدیمی کارسا کامل شد.':`یک بسته منتقل شد؛ ${money.format(result.remaining||0)} رکورد باقی مانده است. برای ادامه دوباره اجرا کنید.`);
+    }catch(e){if(e instanceof ApiError&&e.status===401)onExpired();else setError(e instanceof Error?e.message:'مهاجرت سوابق کارسا ناموفق بود.');}
     finally{setBusy('');}
   }
   async function runReconcile(){
@@ -135,7 +144,8 @@ export default function FinancialManagementView({ token, onExpired }: { token:st
       </section>
 
       <section className="tariff-card">
-        <div className="transport-admin-section-heading"><div><h2><ShieldCheck size={18}/> تطبیق و کنترل مغایرت</h2><p>موجودی مشتریان با سهمیه‌ها و توازن تمام اسناد دفتر کل مقایسه می‌شود.</p></div><button className="primary-button" type="button" disabled={busy==='reconciliation'} onClick={runReconcile}>{busy==='reconciliation'?'در حال بررسی…':'اجرای تطبیق مالی'}</button></div>
+        <div className="transport-admin-section-heading"><div><h2><ShieldCheck size={18}/> تطبیق و کنترل مغایرت</h2><p>ابتدا سوابق قبلی کارسا را به دفتر کل منتقل کنید؛ سپس تطبیق کامل را اجرا کنید.</p></div><div className="financial-actions"><button className="secondary-button" type="button" disabled={busy==='migration'||migration?.done} onClick={migrateLegacy}>{busy==='migration'?'در حال انتقال…':migration?.done?'مهاجرت کامل شد':'انتقال سوابق قدیمی کارسا'}</button><button className="primary-button" type="button" disabled={busy==='reconciliation'} onClick={runReconcile}>{busy==='reconciliation'?'در حال بررسی…':'اجرای تطبیق مالی'}</button></div></div>
+        {migration&&<p className="catalog-notice">مهاجرت سوابق: {money.format(migration.processed)} پردازش‌شده، {money.format(migration.skipped)} ردشده، {money.format(migration.remaining||0)} باقی‌مانده</p>}
         {!reconciliations.length?<div className="table-state">هنوز گزارش تطبیق اجرا نشده است.</div>:<div className="financial-reconciliation-results">
           {reconciliations.slice(0,5).map(run=><article key={run._id}>
             <header><strong>{run.status==='balanced'?'بدون مغایرت':'نیازمند بررسی'}</strong><time>{date.format(new Date(run.createdAt))}</time></header>
