@@ -532,7 +532,8 @@ export function readFinancialDashboard(token: string, signal: AbortSignal) {
   return request<FinancialDashboard>('/admin/financial/dashboard', { signal, headers: { Authorization: `Bearer ${token}` } });
 }
 export function readFinancialRequests(token: string, kind: 'deposits'|'withdrawals', signal: AbortSignal) {
-  return request<{items:FinancialRequest[];total:number}>(`/admin/financial/${kind}?status=pending&page=1`, { signal, headers: { Authorization: `Bearer ${token}` } });
+  const status = kind === 'withdrawals' ? 'all' : 'pending';
+  return request<{items:FinancialRequest[];total:number}>(`/admin/financial/${kind}?status=${status}&page=1`, { signal, headers: { Authorization: `Bearer ${token}` } });
 }
 export function reviewFinancialRequest(token: string, kind: 'deposits'|'withdrawals', id: string, status: 'approved'|'rejected', note: string) {
   return write<{id:string;status:string}>(`/admin/financial/${kind}/${id}/review`, 'POST', token, { status, note });

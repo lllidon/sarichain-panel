@@ -37,7 +37,7 @@ export default function FinancialManagementView({ token, onExpired }: { token:st
       readFinancialLedger(token,controller.signal),
     ]).then(([d,dep,w,ra,le])=>{
       if(controller.signal.aborted)return;
-      setDashboard(d);setDeposits(dep.items);setWithdrawals(w.items);setRates(ra.items);setJournals(le.items);
+      setDashboard(d);setDeposits(dep.items);setWithdrawals(w.items.filter(item=>['pending','approved'].includes(item.status)));setRates(ra.items);setJournals(le.items);
       const current=d.currentRate?.rateTomanPerKarsha;
       if(current&&!rate)setRate(String(current));
     }).catch(e=>{
