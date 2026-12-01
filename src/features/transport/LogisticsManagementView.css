@@ -1,0 +1,18 @@
+.logistics-workspace{display:grid;gap:18px}
+.logistics-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.logistics-summary-grid article{display:grid;gap:9px;padding:17px;border:1px solid var(--border,#dce5df);border-radius:14px;background:var(--surface,#fff)}
+.logistics-summary-grid article span{display:flex;align-items:center;gap:8px;color:var(--muted,#66756d);font-size:13px}
+.logistics-summary-grid article strong{font-size:24px;color:var(--text,#1d342a)}
+.logistics-summary-grid article small{font-size:12px;font-weight:500}
+.logistics-policy-card,.logistics-shipments-card{display:grid;gap:18px}
+.logistics-toggle,.logistics-rule-flags label{display:flex;align-items:center;gap:8px}
+.logistics-policy-section{display:grid;gap:14px;padding-top:16px;border-top:1px solid var(--border,#dce5df)}
+.logistics-policy-section>header{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.logistics-policy-section>header span{font-size:12px;color:var(--muted,#66756d)}
+.logistics-vehicle-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.logistics-vehicle-rule{display:grid;gap:12px;padding:14px;border:1px solid var(--border,#dce5df);border-radius:12px}
+.logistics-vehicle-rule h3{margin:0}
+.logistics-rule-flags{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
+.logistics-shipments-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.logistics-shipments-actions select{min-width:130px}
+@media(max-width:760px){.logistics-summary-grid{grid-template-columns:1fr}.logistics-vehicle-rules{grid-template-columns:1fr}.logistics-policy-section>header{align-items:flex-start;flex-direction:column}}
