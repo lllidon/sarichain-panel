@@ -1238,3 +1238,16 @@ td svg { vertical-align: middle; color: var(--muted); }
   color: var(--green);
   font-size: 12px;
 }
+
+
+/* Karsa financial core */
+.financial-core-workspace .financial-summary-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.financial-core-workspace .financial-summary-stats article{background:var(--surface,#fff);border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:16px;min-width:0}
+.financial-core-workspace .financial-summary-stats article span{display:block;color:var(--muted,#667085);font-size:13px;margin-bottom:8px}
+.financial-core-workspace .financial-summary-stats article strong{display:block;font-size:19px;overflow-wrap:anywhere}
+.financial-core-workspace .tariff-card{margin-top:18px}
+.financial-core-workspace .financial-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;min-width:170px}
+.financial-core-workspace .financial-actions input{min-width:130px;max-width:180px}
+.financial-core-workspace .data-table td small{display:block;color:var(--muted,#667085);font-size:11px;margin-top:3px}
+.financial-core-workspace .data-table{min-width:850px}
+@media(max-width:700px){.financial-core-workspace .financial-summary-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.financial-core-workspace .financial-summary-stats article strong{font-size:16px}.financial-core-workspace .karsha-rate-form{grid-template-columns:1fr}}
