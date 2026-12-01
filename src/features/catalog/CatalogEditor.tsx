@@ -196,7 +196,7 @@ export default function CatalogEditor({ section, mode, item, token, onClose, onS
                     )}
                     <label>حداقل قیمت مجاز عرضه (کارسا)<input name="priceMin" type="number" min="0" max="1000000" step="0.000001" defaultValue={item?.price?.min} /></label>
                     <label>حداکثر قیمت مجاز عرضه (کارسا)<input name="priceMax" type="number" min="0" max="1000000" step="0.000001" defaultValue={item?.price?.max} /></label>
-                    <small className="editor-wide">قیمت تولیدکننده باید داخل این بازه باشد. در صورت خالی بودن بازه، ثبت عرضه برای این محصول غیرفعال می‌شود.</small>
+                    <small className="editor-wide">قیمت تولیدکننده باید داخل این بازه باشد. در صورت خالی بودن بازه، بازه پیش‌فرض ۰ تا ۲ کارسا برای ثبت عرضه اعمال می‌شود.</small>
                     <fieldset className="editor-wide sale-unit-editor catalog-gallery-editor">
                       <legend>گالری محصول</legend>
                       {gallery.length > 0 && <ul>
