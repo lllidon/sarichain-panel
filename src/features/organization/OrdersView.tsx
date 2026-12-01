@@ -9,6 +9,7 @@ const shortDate = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' });
 const money = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 });
 const statusLabels: Record<string, string> = {
   pending: 'در انتظار بررسی', confirmed: 'تأیید شده', processing: 'در حال آماده‌سازی',
+  ready_for_pickup: 'آماده بارگیری راننده', driver_assigned: 'راننده تعیین شده', in_transit: 'در مسیر تحویل',
   shipped: 'ارسال شده', completed: 'تحویل شده', cancelled: 'لغو شده', returned: 'مرجوعی',
 };
 const paymentLabels: Record<string, string> = {
