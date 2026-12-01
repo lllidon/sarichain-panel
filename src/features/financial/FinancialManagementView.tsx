@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { BadgeCheck, Banknote, BookOpen, Coins, RefreshCw, ShieldCheck, Wallet } from 'lucide-react';
 import {
   ApiError, approveFinancialRate, proposeFinancialRate, readFinancialDashboard, readFinancialLedger,
-  readFinancialRates, readFinancialRequests, reviewFinancialRequest, settleFinancialWithdrawal,
-  type FinancialDashboard, type FinancialJournal, type FinancialRate, type FinancialRequest,
+  readFinancialRates, readFinancialRequests, readFinancialReconciliations, runFinancialReconciliation, reviewFinancialRequest, settleFinancialWithdrawal,
+  type FinancialDashboard, type FinancialJournal, type FinancialRate, type FinancialRequest, type FinancialReconciliation,
 } from '../../api';
 
 const money = new Intl.NumberFormat('fa-IR');
@@ -17,6 +17,7 @@ export default function FinancialManagementView({ token, onExpired }: { token:st
   const [withdrawals,setWithdrawals]=useState<FinancialRequest[]>([]);
   const [rates,setRates]=useState<FinancialRate[]>([]);
   const [journals,setJournals]=useState<FinancialJournal[]>([]);
+  const [reconciliations,setReconciliations]=useState<FinancialReconciliation[]>([]);
   const [rate,setRate]=useState('');
   const [adjustment,setAdjustment]=useState('0');
   const [note,setNote]=useState('');
@@ -35,9 +36,10 @@ export default function FinancialManagementView({ token, onExpired }: { token:st
       readFinancialRequests(token,'withdrawals',controller.signal),
       readFinancialRates(token,controller.signal),
       readFinancialLedger(token,controller.signal),
-    ]).then(([d,dep,w,ra,le])=>{
+      readFinancialReconciliations(token,controller.signal),
+     ]).then(([d,dep,w,ra,le,re])=>{
       if(controller.signal.aborted)return;
-      setDashboard(d);setDeposits(dep.items);setWithdrawals(w.items.filter(item=>['pending','approved'].includes(item.status)));setRates(ra.items);setJournals(le.items);
+      setDashboard(d);setDeposits(dep.items);setWithdrawals(w.items.filter(item=>['pending','approved'].includes(item.status)));setRates(ra.items);setJournals(le.items);setReconciliations(re.items);
       const current=d.currentRate?.rateTomanPerKarsha;
       if(current&&!rate)setRate(String(current));
     }).catch(e=>{
@@ -73,6 +75,12 @@ export default function FinancialManagementView({ token, onExpired }: { token:st
       await proposeFinancialRate(token,{baseRateToman:base,adjustmentPercent:delta,rateTomanPerKarsha:value,note});
       setNotice('نسخه پیشنهادی نرخ ثبت شد؛ برای اعمال باید تأیید شود.');setNote('');refresh();
     }catch(e){if(e instanceof ApiError&&e.status===401)onExpired();else setError(e instanceof Error?e.message:'ثبت نرخ ناموفق بود.');}
+    finally{setBusy('');}
+  }
+  async function runReconcile(){
+    setBusy('reconciliation');setError('');setNotice('');
+    try{const result=await runFinancialReconciliation(token);setReconciliations(items=>[result,...items]);setNotice(result.status==='balanced'?'تطبیق انجام شد؛ مغایرتی پیدا نشد.':'تطبیق انجام شد؛ موارد نیازمند بررسی شناسایی شدند.');}
+    catch(e){if(e instanceof ApiError&&e.status===401)onExpired();else setError(e instanceof Error?e.message:'اجرای تطبیق ناموفق بود.');}
     finally{setBusy('');}
   }
   async function approveRate(id:string){
@@ -123,6 +131,17 @@ export default function FinancialManagementView({ token, onExpired }: { token:st
           {withdrawals.map(item=><tr key={item._id}><td>{item.member?.fullName||'مشتری'}<small>{item.member?.phone||item.memberId}</small></td><td>{karsa.format(item.amountKarsa)}</td><td>{money.format(item.amountToman)} تومان</td><td dir="ltr">{item.iban||'—'}<small>{item.accountHolder||''}</small></td><td>{statusLabel[item.status]||item.status}</td><td><div className="financial-actions">{item.status==='pending'?<><button className="primary-button" disabled={busy===item._id} onClick={()=>review('withdrawals',item._id,'approved')} type="button">تأیید</button><button className="secondary-button" disabled={busy===item._id} onClick={()=>review('withdrawals',item._id,'rejected')} type="button">رد</button></>:<><input aria-label="کد پیگیری بانکی" value={tracking[item._id]||''} onChange={e=>setTracking(v=>({...v,[item._id]:e.target.value}))} placeholder="کد پیگیری"/><button className="primary-button" disabled={busy===item._id} onClick={()=>settle(item._id)} type="button">ثبت تسویه</button></>}</div></td></tr>)}
           {!withdrawals.length&&<tr><td colSpan={6}>درخواست نقد کردن در انتظار وجود ندارد.</td></tr>}
         </tbody></table></div>
+      </section>
+
+      <section className="tariff-card">
+        <div className="transport-admin-section-heading"><div><h2><ShieldCheck size={18}/> تطبیق و کنترل مغایرت</h2><p>موجودی مشتریان با سهمیه‌ها و توازن تمام اسناد دفتر کل مقایسه می‌شود.</p></div><button className="primary-button" type="button" disabled={busy==='reconciliation'} onClick={runReconcile}>{busy==='reconciliation'?'در حال بررسی…':'اجرای تطبیق مالی'}</button></div>
+        {!reconciliations.length?<div className="table-state">هنوز گزارش تطبیق اجرا نشده است.</div>:<div className="financial-reconciliation-results">
+          {reconciliations.slice(0,5).map(run=><article key={run._id}>
+            <header><strong>{run.status==='balanced'?'بدون مغایرت':'نیازمند بررسی'}</strong><time>{date.format(new Date(run.createdAt))}</time></header>
+            <div className="karsha-policy-stats"><article><span>کیف پول بررسی‌شده</span><strong>{money.format(run.summary.walletsChecked)}</strong></article><article><span>اسناد بررسی‌شده</span><strong>{money.format(run.summary.journalsChecked)}</strong></article><article><span>اختلاف سهمیه</span><strong>{money.format(run.summary.walletLotMismatches)}</strong></article><article><span>اسناد نامتوازنه</span><strong>{money.format(run.summary.unbalancedJournals)}</strong></article></div>
+            {run.issues?.length>0&&<details><summary>مشاهده موارد مغایرت ({money.format(run.issues.length)})</summary><pre>{JSON.stringify(run.issues.slice(0,20),null,2)}</pre></details>}
+          </article>)}
+        </div>}
       </section>
 
       <section className="tariff-card">

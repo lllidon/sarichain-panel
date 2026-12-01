@@ -553,3 +553,16 @@ export function approveFinancialRate(token: string, id: string) {
 export function readFinancialLedger(token: string, signal: AbortSignal) {
   return request<{items:FinancialJournal[];total:number}>('/admin/financial/ledger?page=1', { signal, headers: { Authorization: `Bearer ${token}` } });
 }
+
+export type FinancialReconciliation = {
+  _id: string; createdAt: string; status: string; summary: {
+    walletsChecked: number; journalsChecked: number; walletLotMismatches: number;
+    unbalancedJournals: number; reservedKarsa: number;
+  }; issues: Array<Record<string, unknown>>;
+};
+export function readFinancialReconciliations(token:string,signal:AbortSignal) {
+  return request<{items:FinancialReconciliation[]}>('/admin/financial/reconciliation',{signal,headers:{Authorization:`Bearer ${token}`}});
+}
+export function runFinancialReconciliation(token:string) {
+  return write<FinancialReconciliation>('/admin/financial/reconciliation/run','POST',token,{});
+}
