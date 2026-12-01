@@ -98,6 +98,7 @@ export default function FinancialManagementView({ token, onExpired }: { token:st
       <section className="karsha-policy-stats financial-summary-stats">
         <article><span>کل کارسای مشتریان</span><strong>{karsa.format(dashboard.wallets.totalKarsa)} کارسا</strong></article>
         <article><span>تعداد کیف پول‌ها</span><strong>{money.format(dashboard.wallets.customers)}</strong></article>
+        <article><span>کارسای رزروشده</span><strong>{karsa.format(dashboard.wallets.reservedKarsa)} کارسا</strong></article>
         <article><span>نرخ منتشرشده</span><strong>{dashboard.currentRate?money.format(dashboard.currentRate.rateTomanPerKarsha)+' تومان':'تعیین نشده'}</strong></article>
         <article><span>شارژهای در انتظار</span><strong>{money.format(deposits.length)}</strong></article>
         <article><span>برداشت‌های در انتظار</span><strong>{money.format(withdrawals.length)}</strong></article>

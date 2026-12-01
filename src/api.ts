@@ -517,7 +517,7 @@ export function readWeeklyBasketAggregation(token: string, date: string, signal:
 export type FinancialDashboard = {
   deposits: Array<{ _id: string; count: number; amountToman: number }>;
   withdrawals: Array<{ _id: string; count: number; amountToman: number; amountKarsa: number }>;
-  wallets: { totalKarsa: number; customers: number };
+  wallets: { totalKarsa: number; availableKarsa: number; reservedKarsa: number; customers: number };
   currentRate: { rateTomanPerKarsha: number; effectiveFrom?: string; version?: number } | null;
 };
 export type FinancialRequest = {
