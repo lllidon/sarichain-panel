@@ -1457,3 +1457,24 @@ td svg { vertical-align: middle; color: var(--muted); }
   .business-application-extra .business-application-description { grid-column:auto; }
   .business-application-decision footer button { flex:1 1 100%; }
 }
+
+
+.business-application-download {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  justify-self:start;
+  width:max-content;
+  max-width:100%;
+  margin-top:3px;
+  padding:6px 9px;
+  border:1px solid var(--line);
+  border-radius:7px;
+  background:var(--surface);
+  color:var(--green);
+  font:inherit;
+  font-size:10px;
+  cursor:pointer;
+}
+.business-application-download:disabled { opacity:.55; cursor:not-allowed; }

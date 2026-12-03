@@ -286,6 +286,7 @@ export type BusinessApplication = {
   companyType: 'individual' | 'company' | 'cooperative' | 'other' | string;
   legalName: string;
   tradeName?: string;
+  preferredCode?: string;
   nationalId?: string;
   registrationNumber?: string;
   economicCode?: string;
@@ -296,7 +297,9 @@ export type BusinessApplication = {
   contactPhone: string;
   email?: string;
   province?: string;
+  provinceCode?: string;
   city?: string;
+  cityCode?: string;
   address: string;
   postalCode?: string;
   landline?: string;
@@ -304,7 +307,7 @@ export type BusinessApplication = {
   activityCategories: string[];
   salesChannels: string[];
   activityDescription?: string;
-  documents: Array<{ kind: string; fileName: string; mimeType: string; size: number }>;
+  documents: Array<{ kind: string; fileName: string; mimeType: string; size: number; storageKey?: string }>;
   status: BusinessApplicationStatus;
   reviewNote?: string;
   tenantId?: string;
@@ -348,6 +351,21 @@ export function reviewBusinessApplication(
 
 export function retryBusinessApplicationProvisioning(token: string, id: string) {
   return write<BusinessApplication>('/admin/business-applications/' + encodeURIComponent(id) + '/provision', 'POST', token);
+}
+
+
+export async function downloadBusinessApplicationDocument(token: string, id: string, storageKey: string): Promise<Blob> {
+  const response = await fetch('/api/admin/business-applications/' + encodeURIComponent(id) +
+    '/documents/' + encodeURIComponent(storageKey), {
+      headers: { Authorization: 'Bearer ' + token },
+      cache: 'no-store',
+    });
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    const message = Array.isArray(data?.message) ? data.message.join('، ') : data?.message;
+    throw new ApiError(response.status, typeof message === 'string' ? message : undefined);
+  }
+  return response.blob();
 }
 
 
