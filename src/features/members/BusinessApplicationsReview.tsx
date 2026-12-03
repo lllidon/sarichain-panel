@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BadgeCheck, Building2, Check, ChevronLeft, ChevronRight, CircleAlert, Database, FileText, RefreshCw, RotateCcw, X } from 'lucide-react';
+import { BadgeCheck, Building2, Check, ChevronLeft, ChevronRight, CircleAlert, Database, Download, FileText, RefreshCw, RotateCcw, X } from 'lucide-react';
 import {
-  ApiError, readBusinessApplications, reviewBusinessApplication, retryBusinessApplicationProvisioning,
+  ApiError, downloadBusinessApplicationDocument, readBusinessApplications, reviewBusinessApplication, retryBusinessApplicationProvisioning,
   type BusinessApplication, type BusinessApplicationStatus,
 } from '../../api';
 
@@ -32,9 +32,13 @@ const salesChannelLabels: Record<string, string> = {
 const documentLabels: Record<string, string> = {
   national_id: 'مدرک هویتی',
   nationalId: 'مدرک هویتی',
+  ownerIdentity: 'کارت ملی صاحب کسب‌وکار / مدیرعامل',
+  businessLicense: 'پروانه کسب / مجوز فعالیت',
+  registrationNotice: 'آگهی تأسیس / مدرک ثبت',
+  latestChanges: 'آخرین آگهی تغییرات',
+  taxCertificate: 'گواهی مالیاتی',
   registration: 'آگهی ثبت',
   business_license: 'مجوز فعالیت',
-  businessLicense: 'مجوز فعالیت',
   tax: 'مدرک مالیاتی',
   other: 'سایر مدارک',
 };
@@ -67,6 +71,7 @@ export default function BusinessApplicationsReview({ token, onExpired }: { token
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
+  const [busyDocument, setBusyDocument] = useState('');
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [revision, setRevision] = useState(0);
 
@@ -120,6 +125,31 @@ export default function BusinessApplicationsReview({ token, onExpired }: { token
     }
   }
 
+  async function downloadDocument(item: BusinessApplication, document: BusinessApplication['documents'][number]) {
+    if (!document.storageKey) {
+      setError('شناسه امن فایل در پاسخ سرور موجود نیست. فهرست را تازه‌سازی کنید.');
+      return;
+    }
+    setBusyDocument(document.storageKey);
+    setError('');
+    try {
+      const blob = await downloadBusinessApplicationDocument(token, item.id, document.storageKey);
+      const url = window.URL.createObjectURL(blob);
+      const anchor = window.document.createElement('a');
+      anchor.href = url;
+      anchor.download = document.fileName || 'business-document';
+      window.document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+    } catch (failure) {
+      if (failure instanceof ApiError && failure.status === 401) onExpired();
+      else setError(failure instanceof Error && failure.message ? failure.message : 'دریافت مدرک انجام نشد.');
+    } finally {
+      setBusyDocument('');
+    }
+  }
+
   return <section className="business-applications-review">
     <div className="business-applications-toolbar">
       <div>
@@ -162,6 +192,7 @@ export default function BusinessApplicationsReview({ token, onExpired }: { token
               <h3>{item.tradeName || item.legalName}</h3>
               {item.tradeName && <p>نام حقوقی: {item.legalName}</p>}
               <small>ثبت درخواست: {dateLabel(item.submittedAt || item.createdAt)} · شناسه: <bdi>{item.id}</bdi></small>
+              {item.preferredCode && <small>کد پیشنهادی متقاضی: <bdi>{item.preferredCode}</bdi></small>}
             </div>
             <span className={'business-application-status status-' + item.status}>
               {statusLabels[item.status] || item.status}
@@ -214,9 +245,13 @@ export default function BusinessApplicationsReview({ token, onExpired }: { token
                 <span>{documentLabels[document.kind] || document.kind}</span>
                 <bdi>{document.fileName}</bdi>
                 <small>{document.mimeType} · {bytesLabel(document.size)}</small>
+                <button type="button" className="business-application-download" disabled={!document.storageKey || busyDocument === document.storageKey}
+                  onClick={() => downloadDocument(item, document)}>
+                  <Download size={14}/>{busyDocument === document.storageKey ? 'در حال دریافت…' : 'دریافت امن فایل'}
+                </button>
               </li>)}</ul>
               : <p>مدرکی همراه این درخواست ثبت نشده است.</p>}
-            <small className="business-application-document-note">در این مرحله مشخصات فایل‌ها نمایش داده می‌شود؛ مشاهده یا دریافت امن فایل‌ها نیازمند تکمیل سرویس بارگذاری و دسترسی مدارک است.</small>
+            <small className="business-application-document-note">فایل‌ها به‌صورت رمزگذاری‌شده نگهداری می‌شوند و دریافت آن‌ها فقط برای مدیران مجاز امکان‌پذیر است.</small>
           </div>
 
           {item.reviewNote && <div className="business-application-review-note">
