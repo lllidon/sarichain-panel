@@ -129,7 +129,7 @@ export default function App() {
   const isTracking = visibleSection === 'tracking';
   const isWeeklyBaskets = visibleSection === 'weekly-baskets';
   const isLogistics = visibleSection === 'logistics';
-  const current = isLogistics ? { label: 'هسته لجستیک' } : isWeeklyBaskets ? { label: 'مدیریت سبدهای اشتراکی' } : isTracking ? { label: 'ثبت و نگهداری سوابق بازدید' } : isInspections ? { label: 'مدیریت نظارت' } : isHomeSlides ? { label: 'مدیریت اسلایدر صفحه اصلی' } : isFinancial ? { label: 'هسته مالی دهات' } : isKarsha ? { label: 'مدیریت کارسا' } : isStoreKanban ? { label: 'مدیریت سفارشات' } : isOrders ? { label: 'سفارش‌ها' } : isInventory ? { label: 'مدیریت موجودی' } : isAccountUpgrades ? { label: 'درخواست ارتقای حساب' } : isTransportOrders ? { label: 'سفارش‌های حمل' } : isTransportTariffs ? { label: 'زون‌بندی و تعرفه حمل' } : isTransport ? { label: 'وسایل نقلیه' } : isDirectory ? { label: 'بانک تأمین‌کنندگان' } : isMembers ? (section === 'users' ? memberSections.users : { label: 'همکاران' }) : sections[section as Section];
+  const current = isLogistics ? { label: 'هسته لجستیک' } : isWeeklyBaskets ? { label: 'مدیریت سبدهای اشتراکی' } : isTracking ? { label: 'ثبت و نگهداری سوابق بازدید' } : isInspections ? { label: 'مدیریت نظارت' } : isHomeSlides ? { label: 'مدیریت اسلایدر صفحه اصلی' } : isFinancial ? { label: 'هسته مالی دهات' } : isKarsha ? { label: 'مدیریت کارسا' } : isStoreKanban ? { label: 'مدیریت سفارشات' } : isOrders ? { label: 'سفارش‌ها' } : isInventory ? { label: 'مدیریت موجودی' } : isAccountUpgrades ? { label: 'مجوزها' } : isTransportOrders ? { label: 'سفارش‌های حمل' } : isTransportTariffs ? { label: 'زون‌بندی و تعرفه حمل' } : isTransport ? { label: 'وسایل نقلیه' } : isDirectory ? { label: 'بانک تأمین‌کنندگان' } : isMembers ? (section === 'users' ? memberSections.users : { label: 'همکاران' }) : sections[section as Section];
   const canReviewUpgrades = access?.role === 'management' || access?.role === 'admin';
   const hasNavigation = signedIn && Boolean(demo || access);
   const identity = (
@@ -156,7 +156,7 @@ export default function App() {
         <h2>اعضا</h2>
         <a href="#users" aria-current={visibleSection === 'users' ? 'page' : undefined}><Users size={18} /> کاربران پنل</a>
         <a href="#customers" aria-current={isMembers && visibleSection !== 'users' ? 'page' : undefined}><Users size={18} /> مشتریان و همکاران</a>
-        {token && canReviewUpgrades && <a href="#account-upgrades" aria-current={isAccountUpgrades ? 'page' : undefined}><FileCheck2 size={18} /> درخواست ارتقای حساب</a>}
+        {token && canReviewUpgrades && <a href="#account-upgrades" aria-current={isAccountUpgrades ? 'page' : undefined}><FileCheck2 size={18} /> مجوزها</a>}
       </nav>
       {token && access?.role === 'management' && <nav className="sidebar-menu members-menu" aria-label="عملیات">
         <h2>عملیات</h2>
@@ -267,7 +267,7 @@ export default function App() {
                 ? <VisitorTrackingView token={token} onExpired={expire} />
               : isTracking ? <main className="workspace"><p role="alert">این بخش فقط برای مدیریت در دسترس است.</p></main>
               : isAccountUpgrades && token && canReviewUpgrades
-                ? <AccountUpgradeRequestsView token={token} onExpired={expire} />
+                ? <AccountUpgradeRequestsView token={token} onExpired={expire} canManageBusinessApplications={access?.role === 'management'} />
               : isAccountUpgrades ? <main className="workspace"><p role="alert">این بخش فقط برای مدیریت در دسترس است.</p></main>
               : isTransport && token && access?.role === 'management'
                 ? <TransportVehiclesView token={token} onExpired={expire} />

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Check, FileText, RefreshCw, X } from 'lucide-react';
+import { Building2, Check, FileText, RefreshCw, Sprout, Truck, X } from 'lucide-react';
 import { ApiError, readAccountUpgradeRequests, reviewAccountUpgradeRequest, type AccountUpgradeRequest } from '../../api';
+import BusinessApplicationsReview from './BusinessApplicationsReview';
 
-const kindLabels = { transport: 'ارتقای حساب به حمل‌کننده', producer: 'ارتقای حساب به تولیدکننده', producer_categories: 'درخواست تغییر دسته‌بندی‌های تولیدکننده' };
+const kindLabels = { transport: 'درخواست مجوز راننده', producer: 'درخواست مجوز تولیدکننده', producer_categories: 'درخواست تغییر دسته‌بندی‌های تولیدکننده' };
 const docLabels: Record<string, string> = {
   nationalId: 'کارت ملی', driverLicense: 'گواهینامه', vehicleCard: 'کارت خودرو', productionProof: 'مدرک فعالیت تولیدی',
 };
@@ -10,13 +11,18 @@ const vehicleLabels: Record<string, string> = {
   motorcycle: 'موتورسیکلت', car: 'خودروی شخصی', pickup: 'وانت', van: 'ون', truckette: 'کامیونت', truck: 'کامیون',
 };
 
-export default function AccountUpgradeRequestsView({ token, onExpired }: { token: string; onExpired: () => void }) {
+type LicenseTab = 'producer' | 'driver' | 'business';
+
+export default function AccountUpgradeRequestsView({ token, onExpired, canManageBusinessApplications }: {
+  token: string; onExpired: () => void; canManageBusinessApplications: boolean;
+}) {
   const [items, setItems] = useState<AccountUpgradeRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [revision, setRevision] = useState(0);
+  const [activeTab, setActiveTab] = useState<LicenseTab>('producer');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -30,6 +36,10 @@ export default function AccountUpgradeRequestsView({ token, onExpired }: { token
     }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [token, onExpired, revision]);
+
+  const producerItems = items.filter(item => item.kind === 'producer' || item.kind === 'producer_categories');
+  const driverItems = items.filter(item => item.kind === 'transport');
+  const visibleItems = activeTab === 'producer' ? producerItems : driverItems;
 
   async function decide(item: AccountUpgradeRequest, status: 'approved' | 'rejected') {
     setBusy(item._id); setError('');
@@ -45,13 +55,27 @@ export default function AccountUpgradeRequestsView({ token, onExpired }: { token
   return <main className="workspace">
     <div className="page-heading">
       <div className="page-icon"><FileText size={25}/></div>
-      <div><h1>درخواست ارتقای حساب</h1><p>بررسی مدارک مشتریان و اعطای صلاحیت‌های فعالیت در ساری‌چین</p></div>
+      <div><h1>مدیریت مجوزها</h1><p>بررسی مدارک و اعطای صلاحیت فعالیت تولیدکنندگان، رانندگان و کسب‌وکارها</p></div>
       <button className="add-record" type="button" onClick={() => setRevision(value => value + 1)}><RefreshCw size={16}/> تازه‌سازی</button>
     </div>
-    {error && <p className="catalog-error" role="alert">{error}</p>}
-    {loading ? <div className="table-state">در حال دریافت درخواست‌ها…</div>
-      : !items.length ? <div className="table-state">درخواست در انتظار بررسی وجود ندارد.</div>
-      : <div className="account-upgrade-admin-list">{items.map(item => <article className="table-card account-upgrade-admin-card" key={item._id}>
+    <div className="license-management-tabs" role="tablist" aria-label="دسته‌بندی مجوزها">
+      <button type="button" role="tab" aria-selected={activeTab === 'producer'} className={activeTab === 'producer' ? 'license-management-tab active' : 'license-management-tab'} onClick={() => setActiveTab('producer')}>
+        <Sprout size={18}/> مجوز تولیدکننده <span>{producerItems.length.toLocaleString('fa-IR')}</span>
+      </button>
+      <button type="button" role="tab" aria-selected={activeTab === 'driver'} className={activeTab === 'driver' ? 'license-management-tab active' : 'license-management-tab'} onClick={() => setActiveTab('driver')}>
+        <Truck size={18}/> مجوز راننده <span>{driverItems.length.toLocaleString('fa-IR')}</span>
+      </button>
+      {canManageBusinessApplications && <button type="button" role="tab" aria-selected={activeTab === 'business'} className={activeTab === 'business' ? 'license-management-tab active' : 'license-management-tab'} onClick={() => setActiveTab('business')}>
+        <Building2 size={18}/> مجوز کسب‌وکار
+      </button>}
+    </div>
+    {activeTab === 'business' && canManageBusinessApplications
+      ? <BusinessApplicationsReview token={token} onExpired={onExpired}/>
+      : <>
+        {error && <p className="catalog-error" role="alert">{error}</p>}
+        {loading ? <div className="table-state">در حال دریافت درخواست‌ها…</div>
+          : !visibleItems.length ? <div className="table-state">درخواست در انتظار بررسی در این بخش وجود ندارد.</div>
+          : <div className="account-upgrade-admin-list">{visibleItems.map(item => <article className="table-card account-upgrade-admin-card" key={item._id}>
         <header><div><h2>{kindLabels[item.kind]}</h2><strong>{item.memberSnapshot?.fullName || 'کاربر'}</strong>
           <p><bdi>{item.memberSnapshot?.phone || '—'}</bdi>{item.memberSnapshot?.organization ? ' · ' + item.memberSnapshot.organization : ''}</p></div>
           <span className="status">در انتظار بررسی</span></header>
@@ -89,5 +113,7 @@ export default function AccountUpgradeRequestsView({ token, onExpired }: { token
           <button type="button" className="icon-button" disabled={busy === item._id} onClick={() => decide(item, 'rejected')}><X size={16}/> رد درخواست</button>
         </footer>
       </article>)}</div>}
+      </>
+    }
   </main>;
 }

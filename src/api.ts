@@ -275,6 +275,82 @@ export function reviewAccountUpgradeRequest(token: string, id: string, status: '
 }
 
 
+
+export type BusinessApplicationStatus =
+  | 'submitted' | 'under_review' | 'needs_information' | 'rejected'
+  | 'provisioning' | 'provisioning_failed' | 'active';
+
+export type BusinessApplication = {
+  id: string;
+  applicantMemberId: string;
+  companyType: 'individual' | 'company' | 'cooperative' | 'other' | string;
+  legalName: string;
+  tradeName?: string;
+  nationalId?: string;
+  registrationNumber?: string;
+  economicCode?: string;
+  establishedAt?: string;
+  managerName: string;
+  managerNationalId?: string;
+  managerPosition?: string;
+  contactPhone: string;
+  email?: string;
+  province?: string;
+  city?: string;
+  address: string;
+  postalCode?: string;
+  landline?: string;
+  website?: string;
+  activityCategories: string[];
+  salesChannels: string[];
+  activityDescription?: string;
+  documents: Array<{ kind: string; fileName: string; mimeType: string; size: number }>;
+  status: BusinessApplicationStatus;
+  reviewNote?: string;
+  tenantId?: string;
+  tenantCode?: string;
+  databaseName?: string;
+  submittedAt?: string;
+  reviewedAt?: string;
+  approvedAt?: string;
+  provisionedAt?: string;
+  provisioningError?: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type BusinessApplicationPage = {
+  items: BusinessApplication[];
+  total: number;
+  page: number;
+  limit: number;
+};
+
+export function readBusinessApplications(
+  token: string, status: BusinessApplicationStatus | 'all', page: number, signal: AbortSignal,
+) {
+  const query = new URLSearchParams({
+    page: String(page), limit: '25',
+    ...(status !== 'all' ? { status } : {}),
+  });
+  return request<BusinessApplicationPage>('/admin/business-applications?' + query, {
+    signal, headers: { Authorization: 'Bearer ' + token },
+  });
+}
+
+export function reviewBusinessApplication(
+  token: string, id: string, decision: 'approved' | 'rejected' | 'needs_information', reviewNote: string,
+) {
+  return write<BusinessApplication>('/admin/business-applications/' + encodeURIComponent(id) + '/review', 'PATCH', token, {
+    decision, reviewNote,
+  });
+}
+
+export function retryBusinessApplicationProvisioning(token: string, id: string) {
+  return write<BusinessApplication>('/admin/business-applications/' + encodeURIComponent(id) + '/provision', 'POST', token);
+}
+
+
 export type SellerStock = {
   sellerId: string; name: string; city?: string; offerId: string;
   price: number; stock: number; reservedStock: number; availableStock: number;
