@@ -39,7 +39,6 @@ const documentLabels: Record<string, string> = {
   taxCertificate: 'گواهی مالیاتی',
   registration: 'آگهی ثبت',
   business_license: 'مجوز فعالیت',
-  businessLicense: 'مجوز فعالیت',
   tax: 'مدرک مالیاتی',
   other: 'سایر مدارک',
 };
