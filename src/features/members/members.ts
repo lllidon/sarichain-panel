@@ -37,5 +37,6 @@ export type Member = {
   driverReview?: { status: string };
   specialistReview?: { status: string };
   isActive?: boolean;
+  currencyPreference?: 'KARSA' | 'IRR';
 };
 export type MemberPage = { items: Member[]; total: number; page: number; limit: number };
