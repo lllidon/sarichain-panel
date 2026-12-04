@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { BadgeCheck, Banknote, BookOpen, Coins, RefreshCw, ShieldCheck, Wallet } from 'lucide-react';
 import {
-  ApiError, approveFinancialRate, backfillLegacyKarsha, proposeFinancialRate, readFinancialDashboard, readFinancialLedger,
+  ApiError, approveFinancialRate, backfillLegacyKarsha, proposeFinancialRate, readFinancialDashboard, readFinancialLedger, readCurrencyPreferenceChanges,
   readFinancialRates, readFinancialRequests, readFinancialReconciliations, runFinancialReconciliation, reviewFinancialRequest, settleFinancialWithdrawal,
   type FinancialDashboard, type FinancialJournal, type FinancialRate, type FinancialRequest, type FinancialReconciliation, type FinancialMigrationResult,
 } from '../../api';
@@ -18,6 +18,7 @@ export default function FinancialManagementView({ token, onExpired }: { token:st
   const [rates,setRates]=useState<FinancialRate[]>([]);
   const [journals,setJournals]=useState<FinancialJournal[]>([]);
   const [reconciliations,setReconciliations]=useState<FinancialReconciliation[]>([]);
+  const [currencyChanges,setCurrencyChanges]=useState<Array<{_id:string;memberId:string;fromCurrency:'KARSA'|'IRR';toCurrency:'KARSA'|'IRR';createdAt:string;rateTomanPerKarsha?:number|null;balanceKarsa:number;member?:{fullName?:string;phone?:string;organization?:string}}>>([]);
   const [migration,setMigration]=useState<FinancialMigrationResult|null>(null);
   const [rate,setRate]=useState('');
   const [adjustment,setAdjustment]=useState('0');
@@ -38,9 +39,10 @@ export default function FinancialManagementView({ token, onExpired }: { token:st
       readFinancialRates(token,controller.signal),
       readFinancialLedger(token,controller.signal),
       readFinancialReconciliations(token,controller.signal),
-     ]).then(([d,dep,w,ra,le,re])=>{
+      readCurrencyPreferenceChanges(token,controller.signal),
+     ]).then(([d,dep,w,ra,le,re,cu])=>{
       if(controller.signal.aborted)return;
-      setDashboard(d);setDeposits(dep.items);setWithdrawals(w.items.filter(item=>['pending','approved'].includes(item.status)));setRates(ra.items);setJournals(le.items);setReconciliations(re.items);
+      setDashboard(d);setDeposits(dep.items);setWithdrawals(w.items.filter(item=>['pending','approved'].includes(item.status)));setRates(ra.items);setJournals(le.items);setReconciliations(re.items);setCurrencyChanges(cu.items);
       const current=d.currentRate?.rateTomanPerKarsha;
       if(current&&!rate)setRate(String(current));
     }).catch(e=>{
@@ -111,6 +113,20 @@ export default function FinancialManagementView({ token, onExpired }: { token:st
         <article><span>نرخ منتشرشده</span><strong>{dashboard.currentRate?money.format(dashboard.currentRate.rateTomanPerKarsha)+' تومان':'تعیین نشده'}</strong></article>
         <article><span>شارژهای در انتظار</span><strong>{money.format(deposits.length)}</strong></article>
         <article><span>برداشت‌های در انتظار</span><strong>{money.format(withdrawals.length)}</strong></article>
+      </section>
+
+      <section className="tariff-card">
+        <div className="transport-admin-section-heading"><div><h2><Wallet size={18}/> تغییر واحد نمایش حساب مشتریان</h2><p>تغییرهای خودکار واحد حساب؛ فقط پس از صفر شدن موجودی، رزروها و سهمیه‌های فعال انجام می‌شوند.</p></div></div>
+        <div className="table-scroll"><table className="data-table"><thead><tr><th>مشتری</th><th>تغییر واحد</th><th>موجودی هنگام تغییر</th><th>نرخ ثبت‌شده (تومان)</th><th>زمان</th></tr></thead><tbody>
+          {currencyChanges.map(item=><tr key={item._id}>
+            <td>{item.member?.fullName||'مشتری'}<small>{item.member?.phone||item.memberId}</small></td>
+            <td>{item.fromCurrency==='KARSA'?'کارسا':'ریال'} ← {item.toCurrency==='KARSA'?'کارسا':'ریال'}</td>
+            <td>{karsa.format(item.balanceKarsa||0)} کارسا</td>
+            <td>{item.rateTomanPerKarsha==null?'—':money.format(item.rateTomanPerKarsha)}</td>
+            <td>{date.format(new Date(item.createdAt))}</td>
+          </tr>)}
+          {!currencyChanges.length&&<tr><td colSpan={5}>هنوز تغییری در واحد حساب ثبت نشده است.</td></tr>}
+        </tbody></table></div>
       </section>
 
       <section className="tariff-card">
