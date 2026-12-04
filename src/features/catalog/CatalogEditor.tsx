@@ -11,7 +11,7 @@ const compatibleUnitDimensions = (base: string, secondary: string) =>
   base === secondary ||
   (base === 'package' && packageConvertibleDimensions.includes(secondary)) ||
   (secondary === 'package' && packageConvertibleDimensions.includes(base));
-const normalizeUnitLabel = (value: string) => value.trim().replace(/\\s+/g, '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک');
+const normalizeUnitLabel = (value: string) => value.trim().replace(/\s+/g, '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک');
 
 export default function CatalogEditor({ section, mode, item, token, onClose, onSaved, onExpired }: {
   section: Section; mode: EditorMode; item?: CatalogItem; token: string;
@@ -140,6 +140,10 @@ export default function CatalogEditor({ section, mode, item, token, onClose, onS
               throw new Error('واحد اصلی محصول را از فهرست انتخاب کنید.');
             }
             body.maxOrderQuantity = numeric('maxOrderQuantity') ?? null;
+            const secondaryCodes = saleUnits.map(unit => unit.code.trim());
+            if (secondaryCodes.some(code => !code) || new Set(secondaryCodes).size !== secondaryCodes.length || secondaryCodes.includes(selectedBaseUnitCode)) {
+              throw new Error('واحدهای فرعی باید از فهرست انتخاب شوند و با واحد اصلی یا یکدیگر تکراری نباشند.');
+            }
             body.saleUnits = saleUnits.map(unit => {
               const selected = standardUnits.find(option => option.code === unit.code);
               return { code: unit.code.trim(), name: selected?.name ?? unit.name.trim(), quantity: Number(unit.quantity) };
@@ -278,10 +282,23 @@ export default function CatalogEditor({ section, mode, item, token, onClose, onS
                         </select>
                       </label>
                       {saleUnits.map((unit, index) => <div className="sale-unit-row" key={index}>
-                        <label>نام واحد فرعی<input value={unit.name} maxLength={40} placeholder="مثلاً بسته" required
-                          onChange={event => setSaleUnits(rows => rows.map((row, rowIndex) => rowIndex === index ? { ...row, name: event.target.value } : row))} /></label>
-                        <label>کد واحد<input value={unit.code} dir="ltr" pattern="[a-z0-9][a-z0-9\-]{0,29}" placeholder="pack" required
-                          onChange={event => setSaleUnits(rows => rows.map((row, rowIndex) => rowIndex === index ? { ...row, code: event.target.value } : row))} /></label>
+                        <label>واحد فرعی
+                          <select value={unit.code} required onChange={event => {
+                            const selected = standardUnits.find(option => option.code === event.target.value);
+                            setSaleUnits(rows => rows.map((row, rowIndex) => rowIndex === index
+                              ? { ...row, code: event.target.value, name: selected?.name ?? row.name }
+                              : row));
+                          }}>
+                            <option value="">انتخاب واحد فرعی</option>
+                            {secondaryOptionsFor(index).map(option => {
+                              const compatible = !baseUnit || compatibleUnitDimensions(baseUnit.dimension, option.dimension);
+                              const legacy = !standardUnits.some(standard => standard.code === option.code);
+                              return <option key={option.code} value={option.code}>
+                                {option.name} ({option.code}){legacy ? ' · قدیمی' : !compatible ? ' · واحد فعلی ناسازگار' : ''}
+                              </option>;
+                            })}
+                          </select>
+                        </label>
                         <label>تعداد واحد اصلی در هر واحد فرعی<input type="number" min="2" max="1000" step="1" value={unit.quantity} required
                           onChange={event => setSaleUnits(rows => rows.map((row, rowIndex) => rowIndex === index ? { ...row, quantity: event.target.value } : row))} /></label>
                         <button type="button" onClick={() => setSaleUnits(rows => rows.filter((_, rowIndex) => rowIndex !== index))}>حذف واحد</button>
