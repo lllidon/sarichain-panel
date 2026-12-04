@@ -131,7 +131,7 @@ export default function CatalogView({ section, token, canEdit, onExpired }: { se
   }
 
   const excelColumns = section === 'products'
-    ? ['_id','name','slug','sku','itemId','kind','categoryId','brandId','masterId','basePrice','price','saleUnit','saleUnits','gallery','maxOrderQuantity','priceAdjustment','physical','options','shortDescription','description','imageUrl','thumbnailUrl','isActive','tagIds']
+    ? ['_id','name','slug','sku','itemId','kind','categoryId','brandId','masterId','basePrice','price','saleUnit','saleUnitCode','saleUnits','gallery','maxOrderQuantity','priceAdjustment','physical','options','shortDescription','description','imageUrl','thumbnailUrl','isActive','tagIds']
     : section === 'categories'
       ? ['_id','name','slug','parentId','shortDescription','description','imageUrl','thumbnailUrl','isActive','tagIds']
       : ['_id','name','slug','shortDescription','description','imageUrl','thumbnailUrl','isActive','tagIds'];
