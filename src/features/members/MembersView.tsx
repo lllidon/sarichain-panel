@@ -145,7 +145,7 @@ export default function MembersView({ group, token, access, onExpired }: { group
             <div className="table-scroll" tabIndex={0} aria-label="جدول اعضا">
               <table className="compact-table">
                 <thead><tr><th scope="col">نام</th><th scope="col" className="compact-summary">موبایل</th><th scope="col" className="desktop-only">{section.typeLabel}</th>{users && <th scope="col" className="desktop-only">نقش دسترسی</th>}
-                  <th scope="col" className="desktop-only">شعبه</th>{users && <th scope="col" className="desktop-only">پروفایل</th>}<th scope="col" className="desktop-only">شهر</th>{group === 'customers' && <th scope="col" className="desktop-only">واحد حساب</th>}<th scope="col" className="desktop-only">وضعیت</th><th scope="col" className="compact-actions">عملیات</th></tr></thead>
+                  <th scope="col" className="desktop-only">شعبه</th>{users && <th scope="col" className="desktop-only">پروفایل</th>}<th scope="col" className="desktop-only">شهر</th>{!users && <th scope="col" className="desktop-only">واحد حساب</th>}<th scope="col" className="desktop-only">وضعیت</th><th scope="col" className="compact-actions">عملیات</th></tr></thead>
                 <tbody>{data.items.map((member, index) => {
                   const name = member.fullName || member.username || member.phone || 'عضو';
                   const externalRoles = users ? '' : [
@@ -162,7 +162,7 @@ export default function MembersView({ group, token, access, onExpired }: { group
                     <th scope="row"><span className="compact-name" title={name}>{name}</span>
                       <span className="mobile-only compact-details">
                         <small>{users ? roleLabels[member.role ?? 'client'] : (section.types as Record<string, string>)[member.type ?? '']}</small>
-                        {group === 'customers' && <small>واحد حساب: {member.currencyPreference === 'IRR' ? 'ریال' : 'کارسا'}</small>}
+                        {!users && <small>واحد حساب: {member.currencyPreference === 'IRR' ? 'ریال' : 'کارسا'}</small>}
                         {(member.branchId?.name || member.city) && <small>{member.branchId?.name || member.city}</small>}
                       </span>
                       {externalRoles && <small className="member-organization desktop-only">{externalRoles}</small>}
@@ -175,7 +175,7 @@ export default function MembersView({ group, token, access, onExpired }: { group
                     <td className="desktop-only">{member.branchId?.name || '—'}</td>
                     {users && <td className="desktop-only">{member.profileId?.name || '—'}</td>}
                     <td className="desktop-only">{member.city || '—'}</td>
-                    {group === 'customers' && <td className="desktop-only"><span className={member.currencyPreference === 'IRR' ? 'status active' : 'status'}>{member.currencyPreference === 'IRR' ? 'ریال' : 'کارسا'}</span></td>}
+                    {!users && <td className="desktop-only"><span className={member.currencyPreference === 'IRR' ? 'status active' : 'status'}>{member.currencyPreference === 'IRR' ? 'ریال' : 'کارسا'}</span></td>}
                     <td className="desktop-only"><span className={member.isActive === false ? 'status' : 'status active'}>{member.isActive === false ? 'غیرفعال' : 'فعال'}</span></td>
                     <td className="compact-actions">{canEdit && <div className="row-actions member-row-actions"><button type="button" title="ویرایش" aria-label={`ویرایش ${name}`}
                       onClick={() => { setNotice(''); setEditor({ member }); }}><Pencil size={15} /></button></div>}</td>
