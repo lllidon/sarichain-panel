@@ -608,6 +608,18 @@ export function readWeeklyBasketAggregation(token: string, date: string, signal:
 }
 
 
+export type CurrencyPreferenceChange = {
+  _id: string; memberId: string; fromCurrency: 'KARSA' | 'IRR'; toCurrency: 'KARSA' | 'IRR';
+  balanceKarsa: number; reservedKarsa: number; activeLotBalanceKarsa: number;
+  rateTomanPerKarsha?: number | null; createdAt: string; source?: string;
+  member?: { fullName?: string; phone?: string; organization?: string };
+};
+export function readCurrencyPreferenceChanges(token: string, signal: AbortSignal) {
+  return request<{ items: CurrencyPreferenceChange[] }>('/admin/financial/currency-preferences', {
+    signal, headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
 export type FinancialDashboard = {
   deposits: Array<{ _id: string; count: number; amountToman: number }>;
   withdrawals: Array<{ _id: string; count: number; amountToman: number; amountKarsa: number }>;
