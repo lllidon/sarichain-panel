@@ -44,6 +44,7 @@ export type CatalogItem = {
   priceAdjustment?: number;
   price?: { min: number; max: number } | null;
   saleUnit?: string;
+  saleUnitCode?: string;
   saleUnits?: { code: string; name: string; quantity: number }[];
 };
 
