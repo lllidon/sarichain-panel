@@ -25,6 +25,8 @@ export type TransportVehicle = {
 };
 export type TransportVehiclePage = { items: TransportVehicle[]; total: number; page: number; limit: number };
 
+export type CatalogSaleUnit = { code: string; name: string; dimension: 'count' | 'mass' | 'volume' | 'length' | 'area' | 'package'; symbol: string };
+
 export class ApiError extends Error {
   constructor(readonly status: number, message?: string) {
     super(message || '');
@@ -69,6 +71,12 @@ export async function readCatalogChoices(section: Section, token: string, signal
     if (items.length >= response.total || !response.items.length) break;
   }
   return items;
+}
+
+export function readCatalogSaleUnits(token: string, signal: AbortSignal) {
+  return request<CatalogSaleUnit[]>('/catalog/units', {
+    signal, headers: { Authorization: `Bearer ${token}` },
+  });
 }
 
 export function searchTags(search: string, token: string, signal: AbortSignal) {
