@@ -2,12 +2,14 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { BadgeCheck, Banknote, BookOpen, Coins, RefreshCw, ShieldCheck, Wallet } from 'lucide-react';
 import {
   ApiError, approveFinancialRate, backfillLegacyKarsha, proposeFinancialRate, readFinancialDashboard, readFinancialLedger, readCurrencyPreferenceChanges,
+  readCategoryCommissions, saveCategoryCommission,
   readFinancialRates, readFinancialRequests, readFinancialReconciliations, runFinancialReconciliation, reviewFinancialRequest, settleFinancialWithdrawal,
-  type FinancialDashboard, type FinancialJournal, type FinancialRate, type FinancialRequest, type FinancialReconciliation, type FinancialMigrationResult,
+  type FinancialDashboard, type FinancialJournal, type FinancialRate, type FinancialRequest, type FinancialReconciliation, type FinancialMigrationResult, type CategoryCommission,
 } from '../../api';
 
 const money = new Intl.NumberFormat('fa-IR');
 const karsa = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 8 });
+const percent = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 });
 const date = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' });
 const statusLabel: Record<string,string> = { pending:'در انتظار بررسی', approved:'تأیید شده', rejected:'رد شده', paid:'پرداخت شده', payout_pending:'در انتظار تسویه', cancelled:'لغو شده', expired:'منقضی شده' };
 
@@ -19,6 +21,8 @@ export default function FinancialManagementView({ token, onExpired }: { token:st
   const [journals,setJournals]=useState<FinancialJournal[]>([]);
   const [reconciliations,setReconciliations]=useState<FinancialReconciliation[]>([]);
   const [currencyChanges,setCurrencyChanges]=useState<Array<{_id:string;memberId:string;fromCurrency:'KARSA'|'IRR';toCurrency:'KARSA'|'IRR';createdAt:string;rateTomanPerKarsha?:number|null;balanceKarsa:number;member?:{fullName?:string;phone?:string;organization?:string}}>>([]);
+  const [categoryCommissions,setCategoryCommissions]=useState<CategoryCommission[]>([]);
+  const [commissionInputs,setCommissionInputs]=useState<Record<string,string>>({});
   const [migration,setMigration]=useState<FinancialMigrationResult|null>(null);
   const [rate,setRate]=useState('');
   const [adjustment,setAdjustment]=useState('0');
@@ -40,9 +44,11 @@ export default function FinancialManagementView({ token, onExpired }: { token:st
       readFinancialLedger(token,controller.signal),
       readFinancialReconciliations(token,controller.signal),
       readCurrencyPreferenceChanges(token,controller.signal),
-     ]).then(([d,dep,w,ra,le,re,cu])=>{
+      readCategoryCommissions(token,controller.signal),
+     ]).then(([d,dep,w,ra,le,re,cu,cc])=>{
       if(controller.signal.aborted)return;
       setDashboard(d);setDeposits(dep.items);setWithdrawals(w.items.filter(item=>['pending','approved'].includes(item.status)));setRates(ra.items);setJournals(le.items);setReconciliations(re.items);setCurrencyChanges(cu.items);
+      setCategoryCommissions(cc.items);setCommissionInputs(Object.fromEntries(cc.items.map(item=>[item.categoryId,item.ratePercent==null?'':String(item.ratePercent)])));
       const current=d.currentRate?.rateTomanPerKarsha;
       if(current&&!rate)setRate(String(current));
     }).catch(e=>{
@@ -101,6 +107,23 @@ export default function FinancialManagementView({ token, onExpired }: { token:st
     finally{setBusy('');}
   }
 
+  async function saveCommission(categoryId:string){
+    const raw=(commissionInputs[categoryId]??'').trim();
+    const value=raw===''?null:Number(raw);
+    if(value!==null&&(!Number.isFinite(value)||value<0||value>100||Math.round(value*100)!==value*100)){
+      setError('پورسانت باید بین صفر تا ۱۰۰ و حداکثر با دو رقم اعشار باشد.');return;
+    }
+    const key='commission:'+categoryId;
+    setBusy(key);setError('');setNotice('');
+    try{
+      const result=await saveCategoryCommission(token,categoryId,value);
+      setCategoryCommissions(result.items);
+      setCommissionInputs(Object.fromEntries(result.items.map(item=>[item.categoryId,item.ratePercent==null?'':String(item.ratePercent)])));
+      setNotice(value===null?'نرخ اختصاصی حذف شد و نرخ دسته والد اعمال می‌شود.':'نرخ پورسانت دسته‌بندی ذخیره شد؛ فقط سفارش‌های جدید از آن استفاده می‌کنند.');
+    }catch(e){if(e instanceof ApiError&&e.status===401)onExpired();else setError(e instanceof Error?e.message:'ذخیره پورسانت دسته‌بندی ناموفق بود.');}
+    finally{setBusy('');}
+  }
+
   return <main className="workspace financial-core-workspace">
     <div className="page-heading"><div className="page-icon"><Wallet size={23}/></div><div><h1>هسته مالی دهات</h1><p>دفتر کل، نرخ کارسا، شارژ کیف پول و درخواست‌های نقد کردن</p></div><button className="icon-button" onClick={refresh} type="button" aria-label="بازخوانی"><RefreshCw size={17}/></button></div>
     {error&&<p className="catalog-notice error-message" role="alert">{error}</p>}
@@ -113,6 +136,20 @@ export default function FinancialManagementView({ token, onExpired }: { token:st
         <article><span>نرخ منتشرشده</span><strong>{dashboard.currentRate?money.format(dashboard.currentRate.rateTomanPerKarsha)+' تومان':'تعیین نشده'}</strong></article>
         <article><span>شارژهای در انتظار</span><strong>{money.format(deposits.length)}</strong></article>
         <article><span>برداشت‌های در انتظار</span><strong>{money.format(withdrawals.length)}</strong></article>
+      </section>
+
+      <section className="tariff-card category-commission-card">
+        <div className="transport-admin-section-heading"><div><h2><Coins size={18}/> پورسانت دسته‌بندی محصولات</h2><p>نرخ هر دسته مستقل است. اگر نرخ اختصاصی خالی باشد، نزدیک‌ترین دسته والد دارای نرخ اعمال می‌شود؛ در نبود نرخ بالادستی، پورسانت صفر است. تغییرات فقط روی سفارش‌های جدید اثر دارد و محاسبه و کسر پورسانت در تسویه نهایی انجام می‌شود.</p></div></div>
+        <div className="table-scroll"><table className="data-table"><thead><tr><th>دسته‌بندی</th><th>نرخ اختصاصی</th><th>نرخ مؤثر</th><th>منبع نرخ</th><th>عملیات</th></tr></thead><tbody>
+          {categoryCommissions.map(item=><tr key={item.categoryId}>
+            <td><span style={{paddingInlineStart:Math.max(0,item.level-1)*16}}>{item.path||item.name}</span><small>{item.isActive?'فعال':'غیرفعال'} · سطح {percent.format(item.level)}</small></td>
+            <td><input className="financial-commission-rate" aria-label={'نرخ اختصاصی '+item.name+' درصد'} type="number" min="0" max="100" step="0.01" value={commissionInputs[item.categoryId]??''} placeholder="ارث از والد" onChange={event=>setCommissionInputs(current=>({...current,[item.categoryId]:event.target.value}))}/></td>
+            <td>{percent.format(item.effectiveRatePercent)}٪</td>
+            <td>{item.ratePercent!==null?'اختصاصی':item.sourceCategoryName?'ارث از '+item.sourceCategoryName:'پیش‌فرض صفر'}</td>
+            <td><button className="primary-button" type="button" disabled={busy==='commission:'+item.categoryId} onClick={()=>saveCommission(item.categoryId)}>{busy==='commission:'+item.categoryId?'در حال ذخیره…':'ذخیره نرخ'}</button></td>
+          </tr>)}
+          {!categoryCommissions.length&&<tr><td colSpan={5}>دسته‌بندی‌ای برای تنظیم پورسانت وجود ندارد.</td></tr>}
+        </tbody></table></div>
       </section>
 
       <section className="tariff-card">
