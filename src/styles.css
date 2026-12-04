@@ -1478,3 +1478,24 @@ td svg { vertical-align: middle; color: var(--muted); }
   cursor:pointer;
 }
 .business-application-download:disabled { opacity:.55; cursor:not-allowed; }
+
+.financial-core-workspace .financial-commission-rate {
+  width: 118px;
+  min-width: 100px;
+  min-height: 36px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.financial-core-workspace .category-commission-card .data-table td:first-child {
+  min-width: 220px;
+  line-height: 1.8;
+}
+.financial-core-workspace .category-commission-card .data-table td:last-child {
+  min-width: 120px;
+}
