@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
-import { ApiError, deleteCatalog, readCatalogChoices, saveCatalog, uploadCatalogImage } from '../../api';
+import { ApiError, deleteCatalog, readCatalogChoices, readCatalogSaleUnits, saveCatalog, uploadCatalogImage, type CatalogSaleUnit } from '../../api';
 import { type CatalogItem, type Section } from './catalog';
 import TagManager from './TagManager';
 
 export type EditorMode = 'create' | 'edit' | 'quick' | 'delete';
 const titles = { create: 'افزودن رکورد', edit: 'ویرایش کامل', quick: 'ویرایش سریع', delete: 'حذف رکورد' };
+const packageConvertibleDimensions = ['count', 'mass', 'volume', 'length', 'area'];
+const compatibleUnitDimensions = (base: string, secondary: string) =>
+  base === secondary ||
+  (base === 'package' && packageConvertibleDimensions.includes(secondary)) ||
+  (secondary === 'package' && packageConvertibleDimensions.includes(base));
+const normalizeUnitLabel = (value: string) => value.trim().replace(/\\s+/g, '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک');
 
 export default function CatalogEditor({ section, mode, item, token, onClose, onSaved, onExpired }: {
   section: Section; mode: EditorMode; item?: CatalogItem; token: string;
@@ -13,6 +19,8 @@ export default function CatalogEditor({ section, mode, item, token, onClose, onS
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [saleUnits, setSaleUnits] = useState(() => (item?.saleUnits ?? []).map(unit => ({ ...unit, quantity: String(unit.quantity) })));
+  const [standardUnits, setStandardUnits] = useState<CatalogSaleUnit[]>([]);
+  const [baseUnitCode, setBaseUnitCode] = useState(() => item?.saleUnitCode ?? (item?.saleUnit ? `legacy:${item.saleUnit}` : ''));
   const [kind, setKind] = useState(item?.kind ?? 'master');
   const [tags, setTags] = useState(item?.tagIds ?? []);
   const [categories, setCategories] = useState<CatalogItem[]>([]);
@@ -36,13 +44,15 @@ export default function CatalogEditor({ section, mode, item, token, onClose, onS
     const controller = new AbortController();
     Promise.all([
       readCatalogChoices('categories', token, controller.signal),
-      section === 'products' ? readCatalogChoices('brands', token, controller.signal) : [],
-      masterChoice ? readCatalogChoices('products', token, controller.signal) : [],
-    ]).then(([categoryRows, brandRows, productRows]) => {
+      section === 'products' ? readCatalogChoices('brands', token, controller.signal) : Promise.resolve([]),
+      masterChoice ? readCatalogChoices('products', token, controller.signal) : Promise.resolve([]),
+      section === 'products' ? readCatalogSaleUnits(token, controller.signal) : Promise.resolve([]),
+    ]).then(([categoryRows, brandRows, productRows, unitRows]) => {
       if (controller.signal.aborted) return;
       setCategories(categoryRows);
       setBrands(brandRows);
       setMasters(productRows.filter(product => product.kind === 'master'));
+      setStandardUnits(unitRows);
       setChoicesStatus('ready');
     }).catch(error => {
       if (controller.signal.aborted) return;
@@ -51,6 +61,25 @@ export default function CatalogEditor({ section, mode, item, token, onClose, onS
     });
     return () => controller.abort();
   }, [needChoices, section, masterChoice, token, onExpired]);
+
+  useEffect(() => {
+    if (!item || item.saleUnitCode || !item.saleUnit || !standardUnits.length) return;
+    const legacy = normalizeUnitLabel(item.saleUnit);
+    const match = standardUnits.find(unit => unit.code.toLowerCase() === legacy.toLowerCase() || normalizeUnitLabel(unit.name) === legacy);
+    if (match) setBaseUnitCode(match.code);
+  }, [item, standardUnits]);
+
+  const baseUnit = standardUnits.find(unit => unit.code === baseUnitCode);
+  function secondaryOptionsFor(index: number) {
+    const current = saleUnits[index];
+    const usedByOtherRows = new Set(saleUnits.filter((_, rowIndex) => rowIndex !== index).map(unit => unit.code).filter(Boolean));
+    const options = standardUnits.filter(unit => unit.code !== baseUnitCode && !usedByOtherRows.has(unit.code) &&
+      (!baseUnit || compatibleUnitDimensions(baseUnit.dimension, unit.dimension)));
+    if (current?.code && !options.some(unit => unit.code === current.code)) {
+      options.unshift({ code: current.code, name: current.name || current.code, dimension: 'package', symbol: '' });
+    }
+    return options;
+  }
 
   function parentChoices() {
     const blocked = new Set<string>();
@@ -97,9 +126,24 @@ export default function CatalogEditor({ section, mode, item, token, onClose, onS
               throw new Error('هر دو حد قیمت را وارد کنید و حداکثر را کمتر از حداقل نگذارید.');
             }
             body.price = min === undefined ? null : { min, max };
-            body.saleUnit = value('saleUnit');
+            const selectedBaseUnitCode = value('saleUnitCode');
+            const selectedBaseUnit = standardUnits.find(unit => unit.code === selectedBaseUnitCode);
+            if (selectedBaseUnit) {
+              body.saleUnitCode = selectedBaseUnit.code;
+              body.saleUnit = selectedBaseUnit.name;
+            } else if (item && item.saleUnitCode && selectedBaseUnitCode === item.saleUnitCode) {
+              body.saleUnitCode = item.saleUnitCode;
+              body.saleUnit = item.saleUnit || item.saleUnitCode;
+            } else if (item?.saleUnit && selectedBaseUnitCode === `legacy:${item.saleUnit}`) {
+              body.saleUnit = item.saleUnit;
+            } else {
+              throw new Error('واحد اصلی محصول را از فهرست انتخاب کنید.');
+            }
             body.maxOrderQuantity = numeric('maxOrderQuantity') ?? null;
-            body.saleUnits = saleUnits.map(unit => ({ code: unit.code.trim(), name: unit.name.trim(), quantity: Number(unit.quantity) }));
+            body.saleUnits = saleUnits.map(unit => {
+              const selected = standardUnits.find(option => option.code === unit.code);
+              return { code: unit.code.trim(), name: selected?.name ?? unit.name.trim(), quantity: Number(unit.quantity) };
+            });
             const dimensions = ['lengthMm', 'widthMm', 'heightMm'] as const;
             const hasDimensions = dimensions.some(key => value(key));
             if (hasDimensions && dimensions.some(key => !value(key))) throw new Error('هر سه بُعد بسته را وارد کنید.');
@@ -225,7 +269,14 @@ export default function CatalogEditor({ section, mode, item, token, onClose, onS
                         <input name="maxOrderQuantity" type="number" min="1" max={Number.MAX_SAFE_INTEGER} step="1"
                           defaultValue={item?.maxOrderQuantity ?? ''} placeholder="بدون سقف تعیین‌شده" />
                       </label>
-                      <label>واحد اصلی<input name="saleUnit" maxLength={40} placeholder="مثلاً کیلوگرم" defaultValue={item?.saleUnit} /></label>
+                      <label>واحد اصلی
+                        <select name="saleUnitCode" value={baseUnitCode} onChange={event => setBaseUnitCode(event.target.value)} required>
+                          <option value="">انتخاب واحد اصلی</option>
+                          {standardUnits.map(unit => <option key={unit.code} value={unit.code}>{unit.name} ({unit.code})</option>)}
+                          {baseUnitCode && !standardUnits.some(unit => unit.code === baseUnitCode) &&
+                            <option value={baseUnitCode}>واحد فعلی ثبت‌شده (قدیمی): {item?.saleUnit || baseUnitCode}</option>}
+                        </select>
+                      </label>
                       {saleUnits.map((unit, index) => <div className="sale-unit-row" key={index}>
                         <label>نام واحد فرعی<input value={unit.name} maxLength={40} placeholder="مثلاً بسته" required
                           onChange={event => setSaleUnits(rows => rows.map((row, rowIndex) => rowIndex === index ? { ...row, name: event.target.value } : row))} /></label>
