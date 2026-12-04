@@ -645,6 +645,23 @@ export type FinancialJournal = { _id: string; journalNumber: string; sourceType:
 export function readFinancialDashboard(token: string, signal: AbortSignal) {
   return request<FinancialDashboard>('/admin/financial/dashboard', { signal, headers: { Authorization: `Bearer ${token}` } });
 }
+
+export type CategoryCommission = {
+  categoryId: string; name: string; level: number; parentId: string | null; path: string;
+  ratePercent: number | null; effectiveRatePercent: number;
+  sourceCategoryId: string | null; sourceCategoryName: string | null;
+  version: number; isActive: boolean;
+};
+export function readCategoryCommissions(token: string, signal: AbortSignal) {
+  return request<{ items: CategoryCommission[] }>('/admin/financial/category-commissions', {
+    signal, headers: { Authorization: `Bearer ${token}` },
+  });
+}
+export function saveCategoryCommission(token: string, categoryId: string, ratePercent: number | null) {
+  return write<{ items: CategoryCommission[] }>(
+    '/admin/financial/category-commissions/' + encodeURIComponent(categoryId), 'PATCH', token, { ratePercent },
+  );
+}
 export function readFinancialRequests(token: string, kind: 'deposits'|'withdrawals', signal: AbortSignal) {
   const status = kind === 'withdrawals' ? 'pending,approved' : 'pending';
   return request<{items:FinancialRequest[];total:number}>(`/admin/financial/${kind}?status=${status}&page=1`, { signal, headers: { Authorization: `Bearer ${token}` } });
